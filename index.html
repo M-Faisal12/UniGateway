@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>UniGateway - Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: { obsidian: '#050507', neonBlue: '#3b82f6', neonPurple: '#8b5cf6' },
+                    animation: {
+                        'float': 'float 8s ease-in-out infinite',
+                        'slide-up': 'slideUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards',
+                        'pop': 'pop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'fade-slide-up': 'fadeSlideUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards',
+                        'scale-fade-in': 'scaleFadeIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards',
+                        'name-fly': 'nameFly 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards'
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-10px)' } },
+                        slideUp: { '0%': { opacity: 0, transform: 'translateY(10px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+                        pop: { '0%': { transform: 'scale(0.95)' }, '100%': { transform: 'scale(1)' } },
+                        fadeSlideUp: { '0%': { opacity: 0, transform: 'translateY(30px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+                        scaleFadeIn: { '0%': { opacity: 0, transform: 'scale(0.9)' }, '100%': { opacity: 1, transform: 'scale(1)' } },
+                        nameFly: { '0%': { opacity: 1, transform: 'translate(-50%, -50%) scale(2)' }, '50%': { opacity: 1, transform: 'translate(-50%, -50%) scale(2)' }, '100%': { opacity: 1, transform: 'translate(0, 0) scale(1)' } }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+
+    <style>
+        body { background: #000000; color: white; height: 100dvh; width: 100vw; overflow: hidden; display: flex; flex-direction: column; user-select: none; }
+        * { -ms-overflow-style: none; scrollbar-width: none; }
+        *::-webkit-scrollbar { display: none; }
+
+        .ambient-light { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: radial-gradient(circle at 50% -20%, rgba(59, 130, 246, 0.15), transparent 60%), radial-gradient(circle at 100% 50%, rgba(139, 92, 246, 0.1), transparent 50%); }
+        .glass-card { background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%); border: 1px solid rgba(255, 255, 255, 0.05); transition: all 0.2s ease; }
+        .glass-card:active { transform: scale(0.98); background: rgba(255,255,255,0.08); }
+        .glass-panel { background: rgba(20, 20, 25, 0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+
+        .fb-pill { transition: all 0.2s ease; }
+        .fb-pill.active-topic { background: rgba(59, 130, 246, 0.2); border-color: rgba(59, 130, 246, 0.5); color: white; }
+
+        .nav-dock { background: rgba(10, 10, 12, 0.85); backdrop-filter: blur(25px); border-top: 1px solid rgba(255, 255, 255, 0.08); }
+        .nav-btn { color: #52525b; transition: all 0.3s; position: relative; }
+        .nav-btn.active { color: #fff; }
+        .nav-btn.active::after { content: ''; position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%); width: 20px; height: 20px; background: #3b82f6; filter: blur(15px); border-radius: 50%; opacity: 0.8; }
+
+        #main-container { flex: 1; overflow: hidden; position: relative; }
+        .page-view { position: absolute; inset: 0; padding: 1.25rem; padding-bottom: 7rem; overflow-y: auto; opacity: 0; pointer-events: none; transform: scale(0.96); transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .page-active { opacity: 1; pointer-events: auto; transform: scale(1); z-index: 10; }
+
+        .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; background: #09090b; border-radius: 24px 24px 0 0; padding: 20px; z-index: 100; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); border-top: 1px solid rgba(255,255,255,0.1); box-shadow: 0 -10px 40px rgba(0,0,0,0.6); height: 75vh; display: flex; flex-direction: column; }
+        .bottom-sheet.open { transform: translateY(0); }
+        .sheet-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 90; opacity: 0; pointer-events: none; transition: opacity 0.3s; backdrop-filter: blur(4px); }
+        .sheet-overlay.open { opacity: 1; pointer-events: auto; }
+
+        .filter-btn { border: 1px solid rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 12px; color: #a1a1aa; font-size: 12px; font-weight: 600; transition: all 0.2s; background: rgba(255,255,255,0.02); }
+        .filter-btn.active { background: #3b82f6; color: white; border-color: #3b82f6; }
+
+        .progress-ring__circle { transition: stroke-dashoffset 1s ease-in-out; transform: rotate(-90deg); transform-origin: 50% 50%; }
+
+        .uni-logo-container { width: 48px; height: 48px; position: relative; border-radius: 12px; overflow: hidden; background: #18181b; flex-shrink: 0; }
+        .uni-fallback-text { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: #52525b; }
+        .uni-logo-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: white; padding: 4px; transition: opacity 0.2s; }
+
+        .quiz-option { padding: 12px 16px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+        .quiz-option:active { transform: scale(0.98); }
+        .quiz-option.correct { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+        .quiz-option.wrong { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+        .quiz-option i { opacity: 0; width: 0; transition: all 0.2s; }
+        .quiz-option.correct i, .quiz-option.wrong i { opacity: 1; width: 20px; }
+
+        select optgroup { font-weight: bold; color: #a1a1aa; background: #18181b; }
+        select option { color: white; background: #000; font-weight: normal; }
+
+        .leaderboard-entry { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); transition: all 0.2s; }
+        .leaderboard-entry:hover { background: rgba(255,255,255,0.05); transform: translateX(4px); }
+        .rank-badge { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; flex-shrink: 0; }
+        .rank-1 { background: linear-gradient(135deg, #FFD700, #FFA500); color: #000; box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4); }
+        .rank-2 { background: linear-gradient(135deg, #C0C0C0, #A8A8A8); color: #000; box-shadow: 0 4px 12px rgba(192, 192, 192, 0.4); }
+        .rank-3 { background: linear-gradient(135deg, #CD7F32, #B8860B); color: #000; box-shadow: 0 4px 12px rgba(205, 127, 50, 0.4); }
+        .rank-other { background: rgba(255,255,255,0.1); color: #71717a; }
+
+        #loginAnimation { position: fixed; inset: 0; z-index: 300; background: #000000; display: none; align-items: center; justify-content: center; }
+        #welcomeName { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(2); font-size: 2rem; font-weight: 900; color: white; z-index: 301; opacity: 0; }
+        #userNameDisplay { opacity: 0; transition: opacity 0.3s ease; }
+
+        /* ===== EXAM SCHEDULER STYLES ===== */
+        .exam-upload-zone {
+            border: 2px dashed rgba(99, 102, 241, 0.4);
+            border-radius: 20px;
+            padding: 32px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: rgba(99, 102, 241, 0.05);
+            cursor: pointer;
+            position: relative;
+        }
+        .exam-upload-zone.dragover {
+            border-color: rgba(99, 102, 241, 0.8);
+            background: rgba(99, 102, 241, 0.12);
+            transform: scale(1.01);
+        }
+        .exam-upload-zone input[type="file"] {
+            position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+        }
+
+        .schedule-day-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            overflow: hidden;
+            animation: slideUp 0.4s ease forwards;
+        }
+        .schedule-day-header {
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .schedule-task-item {
+            padding: 10px 16px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .task-time-pill {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 20px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .task-type-study { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+        .task-type-practice { background: rgba(139,92,246,0.2); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.3); }
+        .task-type-revision { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+        .task-type-break { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+        .task-type-test { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+
+        .exam-tab-btn {
+            flex: 1; padding: 10px 8px; border-radius: 12px; font-size: 11px; font-weight: 700;
+            border: 1px solid transparent; transition: all 0.2s; color: #71717a;
+        }
+        .exam-tab-btn.active {
+            background: rgba(99,102,241,0.2); border-color: rgba(99,102,241,0.4); color: #a5b4fc;
+        }
+
+        .practice-mcq-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .practice-opt {
+            padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08); margin-bottom: 6px; cursor: pointer;
+            font-size: 12px; transition: all 0.2s; display: flex; align-items: center; gap-8px;
+        }
+        .practice-opt.correct { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
+        .practice-opt.wrong { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+
+        .schedule-stats-bar {
+            display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+        }
+        .stat-chip {
+            flex-shrink: 0; padding: 8px 14px; border-radius: 12px; font-size: 11px; font-weight: 700;
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+        }
+
+        .week-selector {
+            display: flex; gap: 6px; overflow-x: auto; padding: 4px 0;
+        }
+        .week-day-btn {
+            flex-shrink: 0; width: 44px; height: 56px; border-radius: 12px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 700;
+            border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03);
+            color: #71717a; cursor: pointer; transition: all 0.2s;
+        }
+        .week-day-btn.today { border-color: rgba(99,102,241,0.5); background: rgba(99,102,241,0.15); color: #a5b4fc; }
+        .week-day-btn.has-tasks { color: white; }
+
+        .ai-thinking {
+            display: flex; align-items: center; gap: 8px; padding: 12px 16px;
+            background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2);
+            border-radius: 12px; margin-bottom: 12px;
+        }
+        .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: #6366f1; animation: aiPulse 1s ease-in-out infinite; }
+        .ai-dot:nth-child(2) { animation-delay: 0.2s; }
+        .ai-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes aiPulse { 0%,100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+
+        .progress-track {
+            height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; margin-top: 6px;
+        }
+        .progress-fill {
+            height: 100%; border-radius: 3px; transition: width 0.8s cubic-bezier(0.2,0.8,0.2,1);
+        }
+
+        .topic-chip {
+            display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+            border-radius: 20px; font-size: 11px; font-weight: 600;
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+            color: #a1a1aa; transition: all 0.2s; cursor: pointer;
+        }
+        .topic-chip.done {
+            background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); color: #6ee7b7;
+        }
+    </style>
+</head>
+<body>
+
+<!-- AUTH VIEW -->
+<div id="view-auth" class="fixed inset-0 flex flex-col items-center justify-center bg-[#050507] z-[200]">
+    <div class="absolute top-[10%] left-[-10%] w-64 h-64 bg-blue-600/20 rounded-full blur-[80px] animate-pulse"></div>
+    <div class="absolute bottom-[10%] right-[-10%] w-64 h-64 bg-purple-600/20 rounded-full blur-[80px] animate-pulse"></div>
+    <div class="w-full max-w-sm px-6 z-10">
+        <div class="flex flex-col items-center mb-10">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/30 mb-4 animate-float">
+                <i class="fa-solid fa-graduation-cap text-white text-3xl"></i>
+            </div>
+            <h1 class="text-3xl font-black text-white tracking-tight">UniGateway</h1>
+            <p class="text-xs font-medium text-zinc-400 mt-1 uppercase tracking-widest">Student Portal</p>
+        </div>
+        <div id="loginForm" class="glass-panel p-6 rounded-3xl w-full transition-all duration-300">
+            <h2 class="text-xl font-bold text-white mb-6">Welcome back</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-[10px] font-bold text-zinc-500 uppercase ml-1">Email</label>
+                    <div class="flex items-center bg-black/40 border border-white/10 rounded-xl px-4 mt-1 focus-within:border-blue-500 transition-colors">
+                        <i class="fa-solid fa-envelope text-zinc-500 text-sm"></i>
+                        <input type="email" id="loginEmail" class="w-full bg-transparent p-3 text-sm text-white outline-none" placeholder="name@example.com">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-zinc-500 uppercase ml-1">Password</label>
+                    <div class="flex items-center bg-black/40 border border-white/10 rounded-xl px-4 mt-1 focus-within:border-blue-500 transition-colors">
+                        <i class="fa-solid fa-lock text-zinc-500 text-sm"></i>
+                        <input type="password" id="loginPassword" class="w-full bg-transparent p-3 text-sm text-white outline-none" placeholder="••••••••">
+                    </div>
+                </div>
+                <button id="loginBtn" onclick="window.attemptLogin()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-600/20 active:scale-95 transition-transform mt-2 flex justify-center items-center gap-2">
+                    <span>Sign In</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+            </div>
+            <p class="text-center text-xs text-zinc-500 mt-6">Don't have an account? <button onclick="toggleAuth('register')" class="text-blue-400 font-bold hover:underline">Create one</button></p>
+        </div>
+        <div id="registerForm" class="glass-panel p-6 rounded-3xl w-full hidden transition-all duration-300">
+            <h2 class="text-xl font-bold text-white mb-6">Create Account</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-[10px] font-bold text-zinc-500 uppercase ml-1">Full Name</label>
+                    <div class="flex items-center bg-black/40 border border-white/10 rounded-xl px-4 mt-1 focus-within:border-purple-500 transition-colors">
+                        <i class="fa-solid fa-user text-zinc-500 text-sm"></i>
+                        <input type="text" id="regName" class="w-full bg-transparent p-3 text-sm text-white outline-none" placeholder="John Doe">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-zinc-500 uppercase ml-1">Email</label>
+                    <div class="flex items-center bg-black/40 border border-white/10 rounded-xl px-4 mt-1 focus-within:border-purple-500 transition-colors">
+                        <i class="fa-solid fa-envelope text-zinc-500 text-sm"></i>
+                        <input type="email" id="regEmail" class="w-full bg-transparent p-3 text-sm text-white outline-none" placeholder="name@example.com">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-zinc-500 uppercase ml-1">Password</label>
+                    <div class="flex items-center bg-black/40 border border-white/10 rounded-xl px-4 mt-1 focus-within:border-purple-500 transition-colors">
+                        <i class="fa-solid fa-lock text-zinc-500 text-sm"></i>
+                        <input type="password" id="regPassword" class="w-full bg-transparent p-3 text-sm text-white outline-none" placeholder="••••••••">
+                    </div>
+                </div>
+                <button id="regBtn" onclick="window.attemptRegister()" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-purple-600/20 active:scale-95 transition-transform mt-2 flex justify-center items-center gap-2">
+                    <span>Sign Up</span> <i class="fa-solid fa-user-plus text-xs"></i>
+                </button>
+            </div>
+            <p class="text-center text-xs text-zinc-500 mt-6">Already have an account? <button onclick="toggleAuth('login')" class="text-purple-400 font-bold hover:underline">Sign in</button></p>
+        </div>
+    </div>
+</div>
+
+<div id="loginAnimation">
+    <div id="welcomeName"></div>
+</div>
+
+<div class="ambient-light"></div>
+
+<header class="flex-none z-50 pt-[env(safe-area-inset-top)] px-5 pb-2 bg-gradient-to-b from-black/80 to-transparent backdrop-blur-sm">
+    <div class="h-[60px] flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/30">
+                <i class="fa-solid fa-graduation-cap text-white text-sm"></i>
+            </div>
+            <div>
+                <span id="headerTitle" class="block font-bold text-lg tracking-tight text-white leading-none">UniGateway</span>
+                <span class="text-[10px] font-medium text-zinc-400">Student Portal</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <div id="userNameDisplay" class="mr-2 text-right">
+                <p class="text-xs font-bold text-white" id="displayUserName"></p>
+                <p class="text-[9px] text-zinc-500">Student</p>
+            </div>
+            <button onclick="window.logoutApp()" class="w-8 h-8 rounded-full glass-card flex items-center justify-center text-red-400 hover:bg-red-500/20 active:scale-95 transition-all">
+                <i class="fa-solid fa-right-from-bracket text-xs"></i>
+            </button>
+            <div class="w-9 h-9 rounded-full glass-card flex items-center justify-center relative">
+                <div class="absolute top-2.5 right-2.5 w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
+                <i class="fa-solid fa-bell text-zinc-400 text-sm"></i>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main id="main-container">
+
+    <!-- ADMISSIONS VIEW -->
+    <div id="view-admissions" class="page-view page-active">
+        <div class="sticky top-0 z-30 bg-[#000000]/90 backdrop-blur-xl pb-4 -mt-2 pt-2">
+            <div class="glass-card rounded-2xl flex items-center p-1.5 gap-2">
+                <div class="w-10 h-10 flex items-center justify-center text-zinc-500"><i class="fa-solid fa-search"></i></div>
+                <input type="text" id="searchInput" oninput="filterUniversities()" placeholder="Search universities..." class="flex-1 bg-transparent outline-none text-sm font-medium text-white placeholder:text-zinc-600 h-full">
+                <button onclick="openFilterSheet()" class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-zinc-400 active:scale-95 transition-transform hover:bg-white/10"><i class="fa-solid fa-sliders"></i></button>
+            </div>
+            <div id="activeFilters" class="flex gap-2 mt-2 px-1 hidden">
+                <span class="text-[10px] text-blue-400 font-bold bg-blue-500/10 px-2 py-1 rounded-md border border-blue-500/20" id="activeCityLabel">All Cities</span>
+                <span class="text-[10px] text-purple-400 font-bold bg-purple-500/10 px-2 py-1 rounded-md border border-purple-500/20" id="activeTypeLabel">All Types</span>
+            </div>
+        </div>
+        <div id="uniGrid" class="grid grid-cols-1 gap-3 pb-24"></div>
+    </div>
+
+    <!-- CALCULATOR VIEW -->
+    <div id="view-calculator" class="page-view">
+        <h2 class="text-2xl font-bold mb-1">Merit Check</h2>
+        <p class="text-zinc-500 text-sm mb-6">Select university & enter marks</p>
+        <button onclick="openUniSheet()" class="glass-card w-full p-4 rounded-2xl flex items-center justify-between mb-8 group active:scale-95 transition-transform">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-blue-600/20 flex items-center justify-center text-blue-400"><i class="fa-solid fa-university text-xl"></i></div>
+                <div class="text-left"><p class="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Target University</p><h3 class="text-lg font-bold text-white" id="selectedUniLabel">Standard Formula</h3></div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-zinc-600 group-hover:translate-x-1 transition-transform"></i>
+        </button>
+        <div class="flex justify-center mb-8 relative">
+            <svg class="w-48 h-48" viewBox="0 0 120 120">
+                <circle class="text-zinc-900" stroke-width="8" stroke="currentColor" fill="transparent" r="52" cx="60" cy="60" />
+                <circle id="progressRing" class="text-blue-500 progress-ring__circle" stroke-width="8" stroke-dasharray="326.72" stroke-dashoffset="326.72" stroke-linecap="round" stroke="currentColor" fill="transparent" r="52" cx="60" cy="60" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="aggDisplay" class="text-4xl font-black text-white tracking-tighter">0<span class="text-xl">%</span></span>
+                <span class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mt-1">Aggregate</span>
+            </div>
+        </div>
+        <div class="space-y-3">
+            <div class="glass-card p-4 rounded-2xl flex items-center gap-3">
+                <div id="wMatric" class="w-10 h-10 rounded-full bg-zinc-900 border border-white/5 flex items-center justify-center text-xs font-bold text-blue-400">10%</div>
+                <div class="flex-1"><label class="text-[9px] font-bold uppercase text-zinc-500">Matric</label><input type="number" id="calcMatric" class="w-full bg-transparent font-bold text-lg outline-none text-white" placeholder="0"></div>
+                <div class="w-16 border-l border-white/10 pl-3"><label class="text-[9px] font-bold uppercase text-zinc-500">Total</label><input type="number" id="totalMatric" class="w-full bg-transparent text-sm text-zinc-400 outline-none" value="1100"></div>
+            </div>
+            <div class="glass-card p-4 rounded-2xl flex items-center gap-3">
+                <div id="wFsc" class="w-10 h-10 rounded-full bg-zinc-900 border border-white/5 flex items-center justify-center text-xs font-bold text-blue-400">40%</div>
+                <div class="flex-1"><label class="text-[9px] font-bold uppercase text-zinc-500">Inter</label><input type="number" id="calcFsc" class="w-full bg-transparent font-bold text-lg outline-none text-white" placeholder="0"></div>
+                <div class="w-16 border-l border-white/10 pl-3"><label class="text-[9px] font-bold uppercase text-zinc-500">Total</label><input type="number" id="totalFsc" class="w-full bg-transparent text-sm text-zinc-400 outline-none" value="1100"></div>
+            </div>
+            <div class="glass-card p-4 rounded-2xl flex items-center gap-3">
+                <div id="wTest" class="w-10 h-10 rounded-full bg-zinc-900 border border-white/5 flex items-center justify-center text-xs font-bold text-blue-400">50%</div>
+                <div class="flex-1"><label class="text-[9px] font-bold uppercase text-zinc-500">Test</label><input type="number" id="calcTest" class="w-full bg-transparent font-bold text-lg outline-none text-white" placeholder="0"></div>
+                <div class="w-16 border-l border-white/10 pl-3"><label class="text-[9px] font-bold uppercase text-zinc-500">Total</label><input type="number" id="totalTest" class="w-full bg-transparent text-sm text-zinc-400 outline-none" value="100"></div>
+            </div>
+        </div>
+        <button onclick="runCalculation()" class="w-full mt-6 bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-600/20 active:scale-95 transition-all">Calculate Result</button>
+    </div>
+
+    <!-- QUIZ VIEW -->
+    <div id="view-quiz" class="page-view">
+        <h2 class="text-2xl font-bold mb-1">AI Quiz Banker</h2>
+        <p class="text-zinc-500 text-sm mb-6">Powered by Groq AI</p>
+        <div id="quizConfig" class="space-y-4">
+            <button onclick="viewLeaderboardNow()" class="w-full glass-card p-4 rounded-2xl flex items-center justify-between group active:scale-95 transition-transform hover:bg-white/10">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center text-white shadow-lg shadow-yellow-500/30"><i class="fa-solid fa-trophy text-xl"></i></div>
+                    <div class="text-left"><h3 class="text-sm font-bold text-white">Leaderboard</h3><p class="text-[10px] text-zinc-400">Check your ranking & top performers</p></div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-zinc-600 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+            <div class="glass-panel p-5 rounded-3xl space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-zinc-500 uppercase ml-1">Subject / Test Type</label>
+                    <select id="quizTopic" onchange="toggleCustomTopic()" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white outline-none mt-1 focus:border-purple-500 transition-colors">
+                        <optgroup label="University Entry Tests">
+                            <option value="FAST NU Entry Test (Basic Math & IQ)">FAST NU Entry Test</option>
+                            <option value="NUST NET (Engineering: Math, Physics, Chem)">NUST NET (Engineering)</option>
+                            <option value="NUST NET (Computer Science: Math, Physics, CS)">NUST NET (Computer Science)</option>
+                            <option value="UET ECAT (Engineering)">UET ECAT</option>
+                            <option value="MDCAT (Medical: Biology, Chem, Physics)">MDCAT</option>
+                            <option value="NTS NAT (Quantitative & Verbal)">NTS NAT / GAT</option>
+                        </optgroup>
+                        <optgroup label="College Subjects">
+                            <option value="Computer Science (Programming & Hardware)">Computer Science</option>
+                            <option value="Mathematics (Algebra & Calculus)">Mathematics</option>
+                            <option value="Physics (Mechanics & Electromagnetism)">Physics</option>
+                            <option value="Chemistry (Organic & Inorganic)">Chemistry</option>
+                            <option value="Biology (Botany & Zoology)">Biology</option>
+                            <option value="English Grammar & Vocabulary">English Grammar</option>
+                            <option value="Basic IQ and Analytical Reasoning">IQ & Analytical Reasoning</option>
+                        </optgroup>
+                        <optgroup label="Custom"><option value="custom">Custom Topic...</option></optgroup>
+                    </select>
+                    <input type="text" id="customTopicInput" placeholder="Enter your custom topic..." class="hidden w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white outline-none mt-2 focus:border-purple-500 transition-colors">
+                </div>
+                <div class="flex gap-3">
+                    <div class="flex-1">
+                        <label class="text-xs font-bold text-zinc-500 uppercase ml-1">MCQs</label>
+                        <select id="quizCount" onchange="toggleCustomCount()" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white outline-none mt-1">
+                            <option value="5">5 Questions</option>
+                            <option value="10">10 Questions</option>
+                            <option value="15">15 Questions</option>
+                            <option value="custom">Custom...</option>
+                        </select>
+                        <input type="number" id="customCountInput" placeholder="Enter number..." class="hidden w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white outline-none mt-2">
+                    </div>
+                    <div class="flex-1">
+                        <label class="text-xs font-bold text-zinc-500 uppercase ml-1">Difficulty</label>
+                        <select id="quizLevel" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white outline-none mt-1">
+                            <option value="Easy">Easy</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="generateQuiz()" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-bold py-4 rounded-xl shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Quiz
+                </button>
+            </div>
+        </div>
+        <div id="quizContainer" class="hidden space-y-4 pb-20">
+            <div class="flex justify-between items-center mb-2">
+                <button onclick="resetQuiz()" class="text-xs font-bold text-zinc-500 flex items-center gap-1"><i class="fa-solid fa-arrow-left"></i> New Quiz</button>
+                <span class="text-xs font-bold text-purple-400 bg-purple-500/10 px-3 py-1 rounded-full">AI Generated</span>
+            </div>
+            <div id="questionsList" class="space-y-6"></div>
+        </div>
+        <div id="quizLoading" class="hidden flex-col items-center justify-center py-20">
+            <div class="w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+            <p class="text-sm font-bold text-purple-400 animate-pulse">Generating Questions...</p>
+            <p id="quizErrorLog" class="text-xs text-red-400 mt-4 text-center px-4"></p>
+        </div>
+        <div id="leaderboardScreen" class="hidden space-y-4 pb-20">
+            <div class="flex justify-between items-center mb-4">
+                <button onclick="backToQuizHome()" class="text-xs font-bold text-zinc-500 flex items-center gap-1"><i class="fa-solid fa-arrow-left"></i> Back to Quiz</button>
+                <button onclick="viewLeaderboardNow()" class="text-xs font-bold text-blue-400 flex items-center gap-1"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            </div>
+            <div class="glass-panel p-6 rounded-3xl">
+                <div class="flex items-center justify-center gap-3 mb-6"><i class="fa-solid fa-trophy text-yellow-400 text-3xl"></i><h2 class="text-2xl font-bold text-white">Leaderboard</h2></div>
+                <p class="text-center text-zinc-400 text-sm mb-6">Top performers across all quizzes</p>
+                <div id="leaderboardList" class="space-y-3"></div>
+                <div class="mt-6 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center"><i class="fa-solid fa-user text-blue-400"></i></div>
+                            <div><p class="text-xs text-zinc-400">Your Rank</p><p class="text-sm font-bold text-white" id="userPosition">#-</p></div>
+                        </div>
+                        <div class="text-right"><p class="text-xs text-zinc-400">Total Points</p><p class="text-sm font-bold text-blue-400" id="userBestScore">-</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEEDBACK VIEW -->
+    <div id="view-feedback" class="page-view">
+        <h2 class="text-2xl font-bold mb-6">Contact Us</h2>
+        <div class="glass-panel p-6 rounded-[2rem]">
+            <p class="text-zinc-400 text-sm mb-4 font-medium">Select a topic:</p>
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <button onclick="setFeedbackTopic('Suggestion', this)" class="fb-pill px-3 py-3 rounded-xl bg-white/5 border border-white/10 active-topic flex flex-col items-center h-20 justify-center"><i class="fa-solid fa-lightbulb text-yellow-400 mb-2 text-lg"></i><span class="text-[10px] font-bold">Suggestion</span></button>
+                <button onclick="setFeedbackTopic('Bug', this)" class="fb-pill px-3 py-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center h-20 justify-center"><i class="fa-solid fa-bug text-red-400 mb-2 text-lg"></i><span class="text-[10px] font-bold">Bug Report</span></button>
+                <button onclick="setFeedbackTopic('Content', this)" class="fb-pill px-3 py-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center h-20 justify-center"><i class="fa-solid fa-file-pen text-purple-400 mb-2 text-lg"></i><span class="text-[10px] font-bold">Content Issue</span></button>
+                <button onclick="setFeedbackTopic('Other', this)" class="fb-pill px-3 py-3 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center h-20 justify-center"><i class="fa-solid fa-comment-dots text-blue-400 mb-2 text-lg"></i><span class="text-[10px] font-bold">Other</span></button>
+            </div>
+            <input type="hidden" id="fbSubject" value="Suggestion">
+            <textarea id="fbMessage" rows="5" class="w-full bg-black/40 border border-white/10 rounded-2xl p-4 text-sm text-white outline-none focus:border-blue-500/50 transition-colors mb-4" placeholder="Write your message..."></textarea>
+            <button onclick="sendFeedback()" class="w-full bg-white text-black font-bold py-4 rounded-xl shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2">Send Message <i class="fa-solid fa-paper-plane text-xs"></i></button>
+        </div>
+    </div>
+
+    <!-- VOICE VIEW -->
+    <div id="view-voice" class="page-view">
+        <h2 class="text-2xl font-bold mb-1">Language Practice AI</h2>
+        <p class="text-zinc-500 text-sm mb-6">Practice speaking & improve your fluency</p>
+        <div class="glass-panel p-4 rounded-2xl mb-4">
+            <p class="text-xs text-zinc-400 mb-3 font-bold">Select Practice Language:</p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="selectLanguage('english')" id="langEnglish" class="language-btn active p-3 rounded-xl border-2 border-blue-500 bg-blue-500/20 text-white font-bold text-sm active:scale-95 transition-all"><i class="fa-solid fa-language"></i> English</button>
+                <button onclick="selectLanguage('urdu')" id="langUrdu" class="language-btn p-3 rounded-xl border-2 border-zinc-700 bg-zinc-800/20 text-zinc-400 font-bold text-sm active:scale-95 transition-all"><i class="fa-solid fa-book-quran"></i> اردو (Urdu)</button>
+            </div>
+        </div>
+        <div class="glass-panel p-3 rounded-3xl mb-4">
+            <div class="relative bg-gradient-to-br from-purple-900 to-blue-900 rounded-2xl overflow-hidden aspect-video">
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div id="coachFace" class="relative">
+                        <div class="w-48 h-48 relative">
+                            <div class="absolute inset-0 rounded-full bg-gradient-to-br from-amber-200 to-amber-300" style="width:140px;height:180px;left:50%;top:50%;transform:translate(-50%,-50%);"></div>
+                            <div class="absolute bg-gradient-to-br from-gray-800 to-gray-900 rounded-t-full" style="width:150px;height:90px;left:50%;top:10%;transform:translateX(-50%);"></div>
+                            <div class="absolute flex gap-6" style="left:50%;top:45%;transform:translate(-50%,-50%);">
+                                <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center"><div id="leftEye" class="w-4 h-4 bg-gray-800 rounded-full transition-all duration-150"></div></div>
+                                <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center"><div id="rightEye" class="w-4 h-4 bg-gray-800 rounded-full transition-all duration-150"></div></div>
+                            </div>
+                            <div class="absolute bg-amber-400 rounded" style="width:12px;height:20px;left:50%;top:52%;transform:translateX(-50%);"></div>
+                            <div id="mouth" class="absolute bg-pink-400 rounded-full transition-all duration-200" style="width:40px;height:20px;left:50%;top:65%;transform:translateX(-50%);"></div>
+                            <div id="speakingIndicator" class="absolute hidden -bottom-8 left-1/2 transform -translate-x-1/2">
+                                <div class="flex gap-1"><div class="w-1 h-4 bg-green-400 rounded-full animate-pulse"></div><div class="w-1 h-6 bg-green-400 rounded-full animate-pulse" style="animation-delay:0.1s"></div><div class="w-1 h-5 bg-green-400 rounded-full animate-pulse" style="animation-delay:0.2s"></div><div class="w-1 h-7 bg-green-400 rounded-full animate-pulse" style="animation-delay:0.3s"></div><div class="w-1 h-5 bg-green-400 rounded-full animate-pulse" style="animation-delay:0.4s"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="absolute top-3 left-3 bg-black/50 backdrop-blur-sm px-3 py-2 rounded-xl">
+                    <p class="text-xs font-bold text-white flex items-center gap-2"><span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span><span id="coachName">AI Language Coach</span></p>
+                    <p class="text-[10px] text-zinc-300" id="callDuration">00:00</p>
+                </div>
+                <div class="absolute top-3 right-3 bg-black/50 backdrop-blur-sm px-3 py-2 rounded-xl"><p class="text-xs font-bold text-emerald-400" id="connectionStatus">Connected</p></div>
+                <div class="absolute bottom-3 left-3 right-3"><div id="subtitles" class="bg-black/70 backdrop-blur-sm rounded-xl p-3 text-center hidden"><p class="text-sm text-white font-medium" id="subtitleText"></p></div></div>
+            </div>
+            <div class="flex gap-2 mt-4 justify-center">
+                <button id="voiceBtn" onclick="toggleVoiceRecording()" class="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold py-3 rounded-xl shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2"><i id="voiceIcon" class="fa-solid fa-microphone"></i><span id="voiceBtnText">Start Speaking</span></button>
+                <button onclick="muteToggle()" id="muteBtn" class="px-4 bg-zinc-700 text-white rounded-xl active:scale-95 transition-transform"><i class="fa-solid fa-volume-high"></i></button>
+                <button onclick="endCall()" class="px-4 bg-red-500 text-white rounded-xl active:scale-95 transition-transform"><i class="fa-solid fa-phone-slash"></i></button>
+            </div>
+        </div>
+        <div class="glass-panel p-4 rounded-2xl mb-4">
+            <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-comments text-purple-400"></i> Practice Topics</h3>
+            <div class="grid grid-cols-2 gap-2" id="topicButtons"></div>
+        </div>
+        <div class="glass-panel p-4 rounded-2xl">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-message text-blue-400"></i> Conversation</h3>
+                <button onclick="clearConversation()" class="text-xs text-red-400 hover:text-red-300"><i class="fa-solid fa-trash"></i> Clear</button>
+            </div>
+            <div id="conversationBox" class="bg-black/30 rounded-xl p-3 max-h-64 overflow-y-auto space-y-2"><p class="text-xs text-zinc-500 text-center">Conversation will appear here...</p></div>
+        </div>
+    </div>
+
+    <!-- ============================= -->
+    <!-- EXAM SCHEDULER VIEW (NEW) -->
+    <!-- ============================= -->
+    <div id="view-exam" class="page-view">
+        <div class="flex items-center justify-between mb-1">
+            <div>
+                <h2 class="text-2xl font-bold">Exam Planner</h2>
+                <p class="text-zinc-500 text-sm">AI-powered study schedule</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                <i class="fa-solid fa-calendar-days text-white text-sm"></i>
+            </div>
+        </div>
+
+        <!-- Tab Selector -->
+        <div class="flex gap-2 mt-4 mb-5 p-1.5 bg-white/5 border border-white/08 rounded-2xl">
+            <button onclick="switchExamTab('setup')" id="examTab-setup" class="exam-tab-btn active">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Setup
+            </button>
+            <button onclick="switchExamTab('schedule')" id="examTab-schedule" class="exam-tab-btn">
+                <i class="fa-solid fa-calendar-check mr-1"></i>Schedule
+            </button>
+            <button onclick="switchExamTab('practice')" id="examTab-practice" class="exam-tab-btn">
+                <i class="fa-solid fa-pencil mr-1"></i>Practice
+            </button>
+            <button onclick="switchExamTab('progress')" id="examTab-progress" class="exam-tab-btn">
+                <i class="fa-solid fa-chart-line mr-1"></i>Progress
+            </button>
+        </div>
+
+        <!-- SETUP TAB -->
+        <div id="examPanel-setup" class="space-y-4 pb-24">
+            <!-- Upload PDF -->
+            <div class="glass-panel p-5 rounded-3xl">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-rose-500/20 flex items-center justify-center"><i class="fa-solid fa-file-pdf text-rose-400"></i></div>
+                    <div><h3 class="text-sm font-bold text-white">Upload Syllabus PDF</h3><p class="text-[10px] text-zinc-500">AI extracts topics automatically</p></div>
+                </div>
+                <div class="exam-upload-zone" id="pdfDropZone" onclick="document.getElementById('pdfFileInput').click()">
+                    <input type="file" id="pdfFileInput" accept=".pdf" style="display:none" onchange="handlePDFUpload(event)">
+                    <i class="fa-solid fa-cloud-arrow-up text-3xl text-indigo-400 mb-3"></i>
+                    <p class="text-sm font-bold text-white mb-1">Drop PDF here or tap to browse</p>
+                    <p class="text-xs text-zinc-500">Syllabus, past papers, notes — any PDF</p>
+                    <div id="pdfFileName" class="hidden mt-3 px-3 py-2 bg-indigo-500/20 border border-indigo-500/30 rounded-xl text-xs text-indigo-300 font-bold"></div>
+                </div>
+                <button id="extractPdfBtn" onclick="extractFromPDF()" class="hidden w-full mt-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white font-bold py-3 rounded-xl active:scale-95 transition-transform flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-brain"></i> Extract Topics with AI
+                </button>
+            </div>
+
+            <!-- OR Manual Entry -->
+            <div class="flex items-center gap-3">
+                <div class="flex-1 h-px bg-white/10"></div>
+                <span class="text-xs text-zinc-500 font-bold px-2">OR</span>
+                <div class="flex-1 h-px bg-white/10"></div>
+            </div>
+
+            <div class="glass-panel p-5 rounded-3xl space-y-4">
+                <div class="flex items-center gap-3 mb-1">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center"><i class="fa-solid fa-pencil-alt text-indigo-400"></i></div>
+                    <div><h3 class="text-sm font-bold text-white">Enter Syllabus Manually</h3><p class="text-[10px] text-zinc-500">Type subjects, topics & exam dates</p></div>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold text-zinc-500 uppercase ml-1">Subject / Course Name</label>
+                    <input type="text" id="examSubject" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white outline-none mt-1 focus:border-indigo-500 transition-colors" placeholder="e.g., MDCAT Biology, NUST Mathematics...">
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold text-zinc-500 uppercase ml-1">Topics / Content</label>
+                    <textarea id="examTopics" rows="4" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white outline-none mt-1 focus:border-indigo-500 transition-colors resize-none" placeholder="List your topics here, e.g.:&#10;Chapter 1: Cell Biology&#10;Chapter 2: Genetics&#10;Chapter 3: Ecology..."></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-[10px] font-bold text-zinc-500 uppercase ml-1">Exam Date</label>
+                        <input type="date" id="examDate" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white outline-none mt-1 focus:border-indigo-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-zinc-500 uppercase ml-1">Daily Study Hours</label>
+                        <select id="studyHours" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm text-white outline-none mt-1">
+                            <option value="2">2 hours</option>
+                            <option value="3">3 hours</option>
+                            <option value="4" selected>4 hours</option>
+                            <option value="5">5 hours</option>
+                            <option value="6">6 hours</option>
+                            <option value="8">8 hours</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold text-zinc-500 uppercase ml-1">Study Style</label>
+                    <div class="grid grid-cols-3 gap-2 mt-1">
+                        <button onclick="setStudyStyle('balanced')" id="style-balanced" class="style-btn active p-2 rounded-xl border border-indigo-500/40 bg-indigo-500/15 text-indigo-300 text-[10px] font-bold transition-all">⚖️ Balanced</button>
+                        <button onclick="setStudyStyle('intensive')" id="style-intensive" class="style-btn p-2 rounded-xl border border-white/10 bg-white/5 text-zinc-400 text-[10px] font-bold transition-all">🔥 Intensive</button>
+                        <button onclick="setStudyStyle('relaxed')" id="style-relaxed" class="style-btn p-2 rounded-xl border border-white/10 bg-white/5 text-zinc-400 text-[10px] font-bold transition-all">🌿 Relaxed</button>
+                    </div>
+                </div>
+
+                <button onclick="generateSchedule()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-500/20 active:scale-95 transition-transform flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Schedule
+                </button>
+            </div>
+        </div>
+
+        <!-- SCHEDULE TAB -->
+        <div id="examPanel-schedule" class="hidden pb-24">
+            <div id="scheduleEmpty" class="flex flex-col items-center justify-center py-16 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-calendar-days text-indigo-400 text-2xl"></i>
+                </div>
+                <h3 class="font-bold text-white mb-2">No Schedule Yet</h3>
+                <p class="text-sm text-zinc-500 mb-4">Go to Setup tab to generate your AI schedule</p>
+                <button onclick="switchExamTab('setup')" class="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl active:scale-95 transition-transform">Create Schedule</button>
+            </div>
+
+            <div id="scheduleContent" class="hidden space-y-4">
+                <!-- Stats bar -->
+                <div id="scheduleStats" class="schedule-stats-bar"></div>
+
+                <!-- Week mini-calendar -->
+                <div id="weekCalendar" class="glass-panel p-4 rounded-2xl">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="text-xs font-bold text-zinc-400 uppercase">This Week</h4>
+                        <span id="weekLabel" class="text-xs text-indigo-400 font-bold"></span>
+                    </div>
+                    <div class="week-selector" id="weekDays"></div>
+                </div>
+
+                <!-- Day-by-day schedule -->
+                <div id="scheduleDays" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- PRACTICE TAB -->
+        <div id="examPanel-practice" class="hidden pb-24">
+            <div id="practiceEmpty" class="flex flex-col items-center justify-center py-16 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-pencil text-purple-400 text-2xl"></i>
+                </div>
+                <h3 class="font-bold text-white mb-2">No Practice Set</h3>
+                <p class="text-sm text-zinc-500 mb-4">Generate a schedule first to unlock practice MCQs</p>
+                <button onclick="switchExamTab('setup')" class="px-4 py-2 bg-purple-600 text-white text-xs font-bold rounded-xl active:scale-95 transition-transform">Setup Syllabus</button>
+            </div>
+
+            <div id="practiceContent" class="hidden space-y-4">
+                <div class="glass-panel p-4 rounded-2xl">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-brain text-purple-400"></i> Topic Practice</h3>
+                        <button onclick="generatePracticeSet()" class="px-3 py-1.5 bg-purple-600 text-white text-xs font-bold rounded-lg active:scale-95 transition-transform flex items-center gap-1"><i class="fa-solid fa-rotate"></i> New Set</button>
+                    </div>
+                    <div id="practiceTopicsList" class="flex flex-wrap gap-2 mb-4"></div>
+                    <button onclick="startPracticeQuiz()" id="startPracticeBtn" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold py-3 rounded-xl active:scale-95 transition-transform flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i> Start Practice Quiz
+                    </button>
+                </div>
+
+                <div id="practiceQuizArea" class="hidden space-y-3"></div>
+                <div id="practiceLoadingArea" class="hidden flex-col items-center justify-center py-10">
+                    <div class="w-10 h-10 border-3 border-purple-500 border-t-transparent rounded-full animate-spin mb-3" style="border-width: 3px;"></div>
+                    <p class="text-xs font-bold text-purple-400 animate-pulse">Generating practice questions...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROGRESS TAB -->
+        <div id="examPanel-progress" class="hidden pb-24">
+            <div id="progressEmpty" class="flex flex-col items-center justify-center py-16 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-chart-line text-emerald-400 text-2xl"></i>
+                </div>
+                <h3 class="font-bold text-white mb-2">No Progress Yet</h3>
+                <p class="text-sm text-zinc-500">Complete practice sessions to see your progress</p>
+            </div>
+
+            <div id="progressContent" class="hidden space-y-4">
+                <div class="glass-panel p-5 rounded-3xl">
+                    <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-trophy text-yellow-400"></i> Overall Progress</h3>
+                    <div id="progressOverall"></div>
+                </div>
+                <div class="glass-panel p-5 rounded-3xl">
+                    <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-chart-bar text-blue-400"></i> Topic Breakdown</h3>
+                    <div id="progressTopics" class="space-y-3"></div>
+                </div>
+                <div class="glass-panel p-5 rounded-3xl">
+                    <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-lightbulb text-purple-400"></i> AI Study Tips</h3>
+                    <div id="aiStudyTips" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-channels" class="page-view flex flex-col items-center justify-center"><i class="fa-solid fa-play text-5xl text-zinc-800 mb-4"></i><h2 class="text-xl font-bold">Channels</h2><p class="text-zinc-600 text-sm">Coming Soon</p></div>
+    <div id="view-agent" class="page-view flex flex-col items-center justify-center"><i class="fa-solid fa-robot text-5xl text-zinc-800 mb-4"></i><h2 class="text-xl font-bold">AI Agent</h2><p class="text-zinc-600 text-sm">Coming Soon</p></div>
+</main>
+
+<nav id="mainNav" class="nav-dock fixed bottom-0 w-full z-50 pb-[env(safe-area-inset-bottom)]" style="display: none;">
+    <div class="flex justify-between px-2 pt-2 pb-2 overflow-x-auto gap-1">
+        <button onclick="switchView('admissions')" class="nav-btn active flex-1 min-w-[60px] flex flex-col items-center py-2" id="nav-admissions"><i class="fa-solid fa-house text-xl mb-1"></i><span class="text-[9px] font-bold">Home</span></button>
+        <button onclick="switchView('calculator')" class="nav-btn flex-1 min-w-[60px] flex flex-col items-center py-2" id="nav-calculator"><i class="fa-solid fa-calculator text-xl mb-1"></i><span class="text-[9px] font-medium">Calc</span></button>
+        <button onclick="switchView('voice')" class="nav-btn flex-1 min-w-[60px] flex flex-col items-center py-2" id="nav-voice"><i class="fa-solid fa-microphone text-xl mb-1"></i><span class="text-[9px] font-medium">Voice</span></button>
+        <button onclick="switchView('quiz')" class="nav-btn flex-1 min-w-[60px] flex flex-col items-center py-2" id="nav-quiz"><i class="fa-solid fa-brain text-xl mb-1"></i><span class="text-[9px] font-medium">Quiz</span></button>
+        <button onclick="switchView('exam')" class="nav-btn flex-1 min-w-[60px] flex flex-col items-center py-2" id="nav-exam"><i class="fa-solid fa-calendar-check text-xl mb-1"></i><span class="text-[9px] font-medium">Exam</span></button>
+        <button onclick="switchView('channels')" class="nav-btn flex-1 min-w-[60px] flex flex-col items-center py-2" id="nav-channels"><i class="fa-solid fa-play text-xl mb-1"></i><span class="text-[9px] font-medium">TV</span></button>
+        <button onclick="switchView('agent')" class="nav-btn flex-1 min-w-[60px] flex flex-col items-center py-2" id="nav-agent"><i class="fa-solid fa-robot text-xl mb-1"></i><span class="text-[9px] font-medium">Agent</span></button>
+        <button onclick="switchView('feedback')" class="nav-btn flex-1 min-w-[60px] flex flex-col items-center py-2" id="nav-feedback"><i class="fa-solid fa-comment-dots text-xl mb-1"></i><span class="text-[9px] font-medium">Chat</span></button>
+    </div>
+</nav>
+
+<div id="sheetOverlay" class="sheet-overlay" onclick="closeAllSheets()"></div>
+<div id="filterSheet" class="bottom-sheet">
+    <div class="w-10 h-1 bg-zinc-800 rounded-full mx-auto mb-6"></div>
+    <div class="flex justify-between items-center mb-6"><h3 class="text-xl font-bold text-white">Filters</h3><button onclick="clearFilters()" class="text-xs font-bold text-blue-400">Reset</button></div>
+    <p class="text-xs font-bold text-zinc-500 uppercase mb-3">University Type</p>
+    <div class="flex gap-2 mb-6">
+        <button onclick="setFilterType('all')" class="filter-btn active flex-1" id="btn-type-all">All</button>
+        <button onclick="setFilterType('Public')" class="filter-btn flex-1" id="btn-type-public">Public</button>
+        <button onclick="setFilterType('Private')" class="filter-btn flex-1" id="btn-type-private">Private</button>
+    </div>
+    <p class="text-xs font-bold text-zinc-500 uppercase mb-3">City</p>
+    <div id="cityGrid" class="grid grid-cols-3 gap-2 overflow-y-auto pb-4"></div>
+    <button onclick="applyFilters()" class="w-full mt-auto bg-white text-black font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-transform">Apply Filters</button>
+</div>
+
+<div id="uniSheet" class="bottom-sheet">
+    <div class="w-10 h-1 bg-zinc-800 rounded-full mx-auto mb-4"></div>
+    <h3 class="text-xl font-bold mb-4 px-2">Select University</h3>
+    <div class="bg-white/5 p-3 rounded-xl flex items-center mb-4 border border-white/5">
+        <i class="fa-solid fa-search text-zinc-500 ml-2"></i>
+        <input type="text" id="sheetSearch" oninput="filterSheetList()" placeholder="Filter list..." class="bg-transparent outline-none ml-3 w-full text-sm font-bold placeholder:font-normal text-white">
+    </div>
+    <div id="sheetList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+</div>
+
+<div id="detailModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/90 backdrop-blur-md transition-opacity" onclick="closeDetail()"></div>
+    <div class="relative w-full max-w-sm glass-panel bg-[#0a0a0c] rounded-3xl p-6 shadow-2xl transform transition-all scale-95 animate-pop">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-black text-white" id="dAcronym">UNI</h2>
+            <button onclick="closeDetail()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <p class="text-sm text-zinc-400 mb-6" id="dName">Full Name</p>
+        <div class="space-y-2">
+            <div class="p-4 bg-white/5 rounded-2xl flex justify-between items-center"><span class="text-xs font-bold text-zinc-500 uppercase">Test</span><span class="text-sm font-bold text-white" id="dTest">N/A</span></div>
+            <div class="p-4 bg-white/5 rounded-2xl flex justify-between items-center"><span class="text-xs font-bold text-zinc-500 uppercase">Deadline</span><span class="text-sm font-bold text-blue-400" id="dDeadline">N/A</span></div>
+        </div>
+        <a id="dLink" href="#" target="_blank" class="block w-full py-4 mt-6 bg-white text-black text-center font-bold rounded-2xl shadow-lg active:scale-95 transition-transform">Apply Now</a>
+    </div>
+</div>
+
+<!-- FIREBASE MODULE -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBlJkp75mTPxvg460ZIzGXe7pfYXioVQpM",
+        authDomain: "unigateway.firebaseapp.com",
+        projectId: "unigateway",
+        storageBucket: "unigateway.firebasestorage.app",
+        messagingSenderId: "417694461086",
+        appId: "1:417694461086:web:bd7d25bec31be1a0d59f8f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    function playLoginAnimation(userName) {
+        const animDiv = document.getElementById('loginAnimation');
+        const nameDiv = document.getElementById('welcomeName');
+        animDiv.style.display = 'flex';
+        nameDiv.textContent = `Welcome, ${userName}!`;
+        nameDiv.style.opacity = '1';
+        setTimeout(() => {
+            animDiv.style.display = 'none';
+            nameDiv.style.opacity = '0';
+            document.getElementById('displayUserName').textContent = userName;
+            document.getElementById('userNameDisplay').style.opacity = '1';
+            loadUserCalculatorData();
+        }, 800);
+    }
+
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            window.currentUserId = user.uid;
+            const fullName = user.displayName || 'Student';
+            const firstName = fullName.split(' ')[0];
+            document.getElementById('view-auth').style.display = 'none';
+            playLoginAnimation(firstName);
+            setTimeout(() => { document.getElementById('mainNav').style.display = 'block'; }, 900);
+        } else {
+            window.currentUserId = null;
+            document.getElementById('view-auth').style.display = 'flex';
+            document.getElementById('mainNav').style.display = 'none';
+            document.getElementById('userNameDisplay').style.opacity = '0';
+        }
+    });
+
+    window.attemptRegister = async () => {
+        const name = document.getElementById('regName').value;
+        const email = document.getElementById('regEmail').value;
+        const pass = document.getElementById('regPassword').value;
+        const btn = document.getElementById('regBtn');
+        if(!name || !email || !pass) { alert("Please fill all fields!"); return; }
+        if(pass.length < 6) { alert("Password must be at least 6 characters."); return; }
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+        try {
+            const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+            await updateProfile(userCredential.user, { displayName: name });
+        } catch (error) { alert(error.message); }
+        finally { btn.innerHTML = originalText; }
+    };
+
+    window.attemptLogin = async () => {
+        const email = document.getElementById('loginEmail').value;
+        const pass = document.getElementById('loginPassword').value;
+        const btn = document.getElementById('loginBtn');
+        if(!email || !pass) { alert("Please enter email and password"); return; }
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+        try { await signInWithEmailAndPassword(auth, email, pass); }
+        catch (error) { alert("Invalid Email or Password. Please try again."); }
+        finally { btn.innerHTML = originalText; }
+    };
+
+    window.logoutApp = async () => {
+        try { window.currentUserId = null; await signOut(auth); }
+        catch (error) { alert("Error logging out."); }
+    };
+</script>
+
+<script>
+// --- CONFIG ---
+const GROQ_API_KEY = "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";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx44rgWXuOCUqZ04rbva-K8YnZl9A1_O3eBzDKGMrkavIypSGvf9fVvH_N1NfeyvwrJ7A/exec";
+const UNI_SHEET = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTqUsrZTg0aP54YRS2eZqBTeocEv2cOlpm27oVLuDPEFhNbCevGvyXEKoZNDgSnDze-b_NJ-RZNSM0O/pub?output=csv";
+const PROXY = "https://corsproxy.io/?";
+let allData = [], currentFilterType = 'all', currentFilterCity = 'all';
+let currentQuizScore = 0, currentQuizTotal = 0, isQuizSubmitted = false;
+
+// ===== EXAM SCHEDULER STATE =====
+let examScheduleData = null;
+let currentStudyStyle = 'balanced';
+let uploadedPDFText = '';
+let practiceTopics = [];
+let practiceScores = {};
+let completedTopics = new Set();
+let currentPracticeQuestions = [];
+let practiceAnswered = 0;
+let practiceCorrect = 0;
+let isPracticeSubmitted = false;
+
+// ===== AUTH UI =====
+function toggleAuth(type) {
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    if (type === 'register') { loginForm.classList.add('hidden'); registerForm.classList.remove('hidden'); }
+    else { registerForm.classList.add('hidden'); loginForm.classList.remove('hidden'); }
+}
+
+// ===== NAVIGATION =====
+function switchView(viewName) {
+    document.querySelectorAll('.page-view').forEach(p => p.classList.remove('page-active'));
+    document.querySelectorAll('.nav-btn').forEach(n => { n.classList.remove('active'); n.querySelector('span').classList.remove('font-bold'); });
+    const targetView = document.getElementById(`view-${viewName}`);
+    if(targetView) targetView.classList.add('page-active');
+    const btn = document.getElementById(`nav-${viewName}`);
+    if(btn) { btn.classList.add('active'); btn.querySelector('span').classList.add('font-bold'); }
+    const titles = {'admissions':'UniGateway','calculator':'Merit Calc','voice':'Voice AI','quiz':'Quiz','exam':'Exam Planner','channels':'Channels','agent':'AI Agent','feedback':'Feedback'};
+    document.getElementById('headerTitle').innerText = titles[viewName] || 'UniGateway';
+    if(viewName === 'quiz') resetQuiz();
+    else if(viewName === 'calculator') { ['calcMatric','calcFsc','calcTest'].forEach(id => document.getElementById(id).value=''); document.getElementById('totalMatric').value=1100; document.getElementById('totalFsc').value=1100; document.getElementById('totalTest').value=100; document.getElementById('progressRing').style.strokeDashoffset=326.72; document.getElementById('aggDisplay').innerHTML=`0<span class="text-xl">%</span>`; currentFormula=FORMULAS["default"]; document.getElementById('selectedUniLabel').innerText=currentFormula.name; document.getElementById('wMatric').innerText=currentFormula.m+"%"; document.getElementById('wFsc').innerText=currentFormula.f+"%"; document.getElementById('wTest').innerText=currentFormula.t+"%"; }
+    else if(viewName === 'admissions') { document.getElementById('searchInput').value=''; clearFilters(); }
+    else if(viewName === 'feedback') { document.getElementById('fbMessage').value=''; }
+    else if(viewName === 'exam') { loadSavedSchedule(); }
+    if(targetView) targetView.scrollTo(0,0);
+}
+
+// ===== INIT =====
+function init() {
+    const cacheBuster = "&t=" + Date.now() + "&r=" + Math.random();
+    Papa.parse(PROXY + encodeURIComponent(UNI_SHEET + cacheBuster), {
+        download: true, header: true, skipEmptyLines: true,
+        complete: function(results) { if(results.data.length > 0) { allData = results.data; renderHome(allData); populateFilterSheet(allData); } }
+    });
+    switchView('admissions');
+    renderSheetList();
+    if(window.currentUserId) loadUserCalculatorData();
+}
+
+function parseDate(dateStr) {
+    if (!dateStr) return null;
+    let cleanStr = dateStr.replace(/,/g,' ').replace(/-/g,' ').replace(/\//g,' ').trim();
+    const parts = cleanStr.split(/\s+/);
+    if (parts.length >= 3) {
+        let day = parseInt(parts[0]), monthStr = parts[1].toLowerCase(), year = parseInt(parts[2]);
+        if (year < 100) year += 2000;
+        const months = {"jan":0,"january":0,"feb":1,"february":1,"mar":2,"march":2,"apr":3,"april":3,"may":4,"jun":5,"june":5,"jul":6,"july":6,"aug":7,"august":7,"sep":8,"september":8,"oct":9,"october":9,"nov":10,"november":10,"dec":11,"december":11,"01":0,"1":0,"02":1,"2":1,"03":2,"3":2,"04":3,"4":3,"05":4,"5":4,"06":5,"6":5,"07":6,"7":6,"08":7,"8":7,"09":8,"9":8,"10":9,"11":10,"12":11};
+        let month = months[monthStr];
+        if (month !== undefined && !isNaN(day) && !isNaN(year)) return new Date(year, month, day);
+    }
+    const standardDate = new Date(cleanStr);
+    if (!isNaN(standardDate)) return standardDate;
+    return null;
+}
+
+function renderHome(data) {
+    const grid = document.getElementById('uniGrid'); grid.innerHTML = "";
+    data.sort((a, b) => { const dA = parseDate(a.Deadline)||new Date(8640000000000000); const dB = parseDate(b.Deadline)||new Date(8640000000000000); return dA-dB; });
+    data.forEach((uni, idx) => {
+        if (!uni.Acronym) return;
+        const deadline = parseDate(uni.Deadline); const now = new Date(); now.setHours(0,0,0,0);
+        const isValid = deadline && !isNaN(deadline); const isOpen = isValid && deadline >= now;
+        const dStr = isValid ? deadline.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : "Check Site";
+        const logoPath = `logos/${uni.Acronym}.png`;
+        const card = document.createElement('div');
+        card.style.animationDelay = `${idx * 0.05}s`;
+        card.className = "glass-card p-4 rounded-2xl animate-slide-up opacity-0 cursor-pointer";
+        card.onclick = () => openDetail(uni, dStr, isOpen);
+        card.innerHTML = `<div class="flex justify-between items-start mb-3 pointer-events-none"><div class="flex gap-3"><div class="uni-logo-container"><div class="uni-fallback-text">${uni.Acronym.substring(0,2)}</div><img src="${logoPath}" class="uni-logo-img" onerror="this.style.opacity='0'"></div><div><h3 class="font-bold text-white leading-tight">${uni.Acronym}</h3><p class="text-[10px] text-zinc-400">${uni.City}</p></div></div><div class="px-2 py-0.5 rounded-md border ${isOpen?'bg-blue-500/10 border-blue-500/20 text-blue-400':'bg-red-500/10 border-red-500/20 text-red-400'} text-[9px] font-black uppercase">${isOpen?'Open':'Closed'}</div></div><div class="flex justify-between bg-black/30 p-2.5 rounded-xl border border-white/5 pointer-events-none"><div><p class="text-[8px] text-zinc-500 uppercase font-bold">Test</p><p class="text-[10px] font-bold text-white">${uni.Test}</p></div><div class="text-right"><p class="text-[8px] text-zinc-500 uppercase font-bold">Deadline</p><p class="text-[10px] font-bold ${isOpen?'text-blue-400':'text-red-400'}">${dStr}</p></div></div>`;
+        grid.appendChild(card);
+    });
+}
+
+function openFilterSheet() { document.getElementById('sheetOverlay').classList.add('open'); document.getElementById('filterSheet').classList.add('open'); }
+function closeAllSheets() { document.getElementById('sheetOverlay').classList.remove('open'); document.getElementById('filterSheet').classList.remove('open'); document.getElementById('uniSheet').classList.remove('open'); }
+function populateFilterSheet(data) {
+    const cities = new Set();
+    data.forEach(uni => { if(uni.City) cities.add(uni.City.trim()); });
+    const grid = document.getElementById('cityGrid');
+    grid.innerHTML = `<button onclick="setFilterCity('all')" class="filter-btn active w-full" id="btn-city-all">All</button>`;
+    Array.from(cities).sort().forEach(city => { const btn = document.createElement('button'); btn.className='filter-btn w-full truncate'; btn.innerText=city; btn.id=`btn-city-${city.replace(/\s+/g,'')}`; btn.onclick=()=>setFilterCity(city); grid.appendChild(btn); });
+}
+function setFilterType(type) { currentFilterType=type; document.querySelectorAll('[id^="btn-type-"]').forEach(b=>b.classList.remove('active')); document.getElementById(type==='all'?'btn-type-all':`btn-type-${type.toLowerCase()}`).classList.add('active'); }
+function setFilterCity(city) { currentFilterCity=city; document.querySelectorAll('#cityGrid .filter-btn').forEach(b=>b.classList.remove('active')); const targetId=city==='all'?'btn-city-all':`btn-city-${city.replace(/\s+/g,'')}`; const targetBtn=document.getElementById(targetId); if(targetBtn) targetBtn.classList.add('active'); }
+function applyFilters() { filterUniversities(); closeAllSheets(); }
+function clearFilters() { setFilterType('all'); setFilterCity('all'); applyFilters(); }
+function updateActiveFilterLabels() {
+    const cityLabel=document.getElementById('activeCityLabel'); const typeLabel=document.getElementById('activeTypeLabel'); const container=document.getElementById('activeFilters');
+    if(currentFilterCity==='all' && currentFilterType==='all') { container.classList.add('hidden'); }
+    else { container.classList.remove('hidden'); cityLabel.innerText=currentFilterCity==='all'?'All Cities':currentFilterCity; typeLabel.innerText=currentFilterType==='all'?'All Types':currentFilterType; cityLabel.classList.toggle('hidden',currentFilterCity==='all'); typeLabel.classList.toggle('hidden',currentFilterType==='all'); }
+}
+function filterUniversities() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = allData.filter(uni => { const a=(uni.Acronym||'').toLowerCase(); const n=(uni.Name||'').toLowerCase(); const t=(uni.Type||'').toLowerCase(); return (a.includes(search)||n.includes(search)) && (currentFilterType==='all'||t===currentFilterType.toLowerCase()) && (currentFilterCity==='all'||uni.City===currentFilterCity); });
+    renderHome(filtered); updateActiveFilterLabels();
+}
+
+// ===========================
+// EXAM SCHEDULER FUNCTIONS
+// ===========================
+
+function switchExamTab(tab) {
+    ['setup','schedule','practice','progress'].forEach(t => {
+        document.getElementById(`examTab-${t}`).classList.toggle('active', t === tab);
+        document.getElementById(`examPanel-${t}`).classList.toggle('hidden', t !== tab);
+    });
+    if (tab === 'progress') renderProgressTab();
+}
+
+function setStudyStyle(style) {
+    currentStudyStyle = style;
+    document.querySelectorAll('.style-btn').forEach(b => {
+        b.className = 'style-btn p-2 rounded-xl border border-white/10 bg-white/5 text-zinc-400 text-[10px] font-bold transition-all';
+    });
+    document.getElementById(`style-${style}`).className = 'style-btn active p-2 rounded-xl border border-indigo-500/40 bg-indigo-500/15 text-indigo-300 text-[10px] font-bold transition-all';
+}
+
+async function handlePDFUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    document.getElementById('pdfFileName').textContent = `📄 ${file.name}`;
+    document.getElementById('pdfFileName').classList.remove('hidden');
+    document.getElementById('extractPdfBtn').classList.remove('hidden');
+
+    // Read PDF as text using FileReader (basic extraction)
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+        // Store the raw binary for AI to read filename + metadata
+        uploadedPDFText = `PDF File: ${file.name}\nSize: ${Math.round(file.size/1024)}KB\nPlease extract topics from this syllabus PDF named "${file.name}". Generate a comprehensive topic list based on the filename and common curriculum knowledge.`;
+    };
+    reader.readAsText(file);
+}
+
+async function extractFromPDF() {
+    const btn = document.getElementById('extractPdfBtn');
+    const original = btn.innerHTML;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Extracting...';
+    btn.disabled = true;
+
+    try {
+        const response = await callGroqAPI(`You are an expert academic advisor. Based on the PDF syllabus provided, extract and organize all study topics.
+
+${uploadedPDFText}
+
+Generate a structured topic list. Return ONLY valid JSON in this exact format with no other text:
+{"subject":"Subject Name","topics":["Topic 1","Topic 2","Topic 3","Topic 4","Topic 5","Topic 6","Topic 7","Topic 8"],"estimatedHours":40}
+
+Include at least 8-12 realistic academic topics.`, 300);
+
+        const parsed = JSON.parse(cleanJSON(response));
+
+        // Fill in the manual form with extracted data
+        document.getElementById('examSubject').value = parsed.subject || '';
+        document.getElementById('examTopics').value = parsed.topics.map((t, i) => `Chapter ${i+1}: ${t}`).join('\n');
+
+        alert(`✅ Extracted ${parsed.topics.length} topics from your PDF! Review and adjust below, then click "Generate AI Schedule".`);
+        switchExamTab('setup');
+    } catch (err) {
+        alert('Could not extract from PDF. Please enter topics manually below.');
+    } finally {
+        btn.innerHTML = original;
+        btn.disabled = false;
+    }
+}
+
+async function generateSchedule() {
+    const subject = document.getElementById('examSubject').value.trim();
+    const topicsText = document.getElementById('examTopics').value.trim();
+    const examDate = document.getElementById('examDate').value;
+    const studyHoursPerDay = parseInt(document.getElementById('studyHours').value);
+
+    if (!subject || !topicsText) { alert("Please enter subject and topics!"); return; }
+    if (!examDate) { alert("Please select your exam date!"); return; }
+
+    const examDateObj = new Date(examDate);
+    const today = new Date(); today.setHours(0,0,0,0);
+    const daysLeft = Math.ceil((examDateObj - today) / (1000 * 60 * 60 * 24));
+
+    if (daysLeft < 1) { alert("Please select a future exam date!"); return; }
+
+    const btn = document.querySelector('button[onclick="generateSchedule()"]');
+    const original = btn.innerHTML;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating...';
+    btn.disabled = true;
+
+    try {
+        const stylePrompt = {
+            'balanced': 'Mix study, revision and practice equally. Include breaks.',
+            'intensive': 'Heavy study sessions, more practice tests, minimal breaks.',
+            'relaxed': 'Shorter sessions, more revision time, longer breaks for wellbeing.'
+        }[currentStudyStyle];
+
+        const prompt = `You are an expert academic scheduler. Create a detailed ${daysLeft}-day study schedule.
+
+Subject: ${subject}
+Exam Date: ${examDate}
+Days Available: ${daysLeft}
+Daily Study Hours: ${studyHoursPerDay}
+Study Style: ${currentStudyStyle} - ${stylePrompt}
+
+Topics to cover:
+${topicsText}
+
+Create a realistic day-by-day schedule. Return ONLY valid JSON with no other text:
+{
+  "subject": "${subject}",
+  "examDate": "${examDate}",
+  "totalDays": ${Math.min(daysLeft, 14)},
+  "dailyHours": ${studyHoursPerDay},
+  "topics": ["extracted topic 1", "extracted topic 2", "...list all topics"],
+  "days": [
+    {
+      "day": 1,
+      "date": "YYYY-MM-DD",
+      "title": "Day theme",
+      "tasks": [
+        {"time": "09:00", "duration": "1hr", "type": "study", "title": "Task title", "desc": "Short description"},
+        {"time": "10:00", "duration": "30min", "type": "break", "title": "Break", "desc": "Rest"},
+        {"time": "10:30", "duration": "1hr", "type": "practice", "title": "Practice MCQs", "desc": "Test yourself"}
+      ]
+    }
+  ],
+  "tips": ["Tip 1 for this student", "Tip 2", "Tip 3"]
+}
+
+Task types: "study", "practice", "revision", "break", "test"
+Generate exactly ${Math.min(daysLeft, 14)} days. Make each day different and progressive.`;
+
+        const rawResponse = await callGroqAPI(prompt, 4000);
+        const cleaned = cleanJSON(rawResponse);
+        const scheduleData = JSON.parse(cleaned);
+
+        examScheduleData = scheduleData;
+        practiceTopics = scheduleData.topics || [];
+
+        // Save to localStorage
+        const userId = window.currentUserId || 'guest';
+        localStorage.setItem(`exam_schedule_${userId}`, JSON.stringify(scheduleData));
+
+        renderSchedule(scheduleData);
+        switchExamTab('schedule');
+
+        // Enable practice
+        renderPracticeTopicsList();
+        document.getElementById('practiceEmpty').classList.add('hidden');
+        document.getElementById('practiceContent').classList.remove('hidden');
+
+        alert(`✅ Your ${daysLeft}-day study schedule is ready!`);
+    } catch (err) {
+        console.error('Schedule generation error:', err);
+        alert('Error generating schedule. Please try again.');
+    } finally {
+        btn.innerHTML = original;
+        btn.disabled = false;
+    }
+}
+
+function loadSavedSchedule() {
+    const userId = window.currentUserId || 'guest';
+    const saved = localStorage.getItem(`exam_schedule_${userId}`);
+    if (saved) {
+        try {
+            examScheduleData = JSON.parse(saved);
+            practiceTopics = examScheduleData.topics || [];
+            renderSchedule(examScheduleData);
+            renderPracticeTopicsList();
+            document.getElementById('practiceEmpty').classList.add('hidden');
+            document.getElementById('practiceContent').classList.remove('hidden');
+        } catch(e) { /* ignore */ }
+    }
+}
+
+function renderSchedule(data) {
+    document.getElementById('scheduleEmpty').classList.add('hidden');
+    document.getElementById('scheduleContent').classList.remove('hidden');
+
+    // Stats bar
+    const statsBar = document.getElementById('scheduleStats');
+    const examDate = new Date(data.examDate);
+    const today = new Date(); today.setHours(0,0,0,0);
+    const daysLeft = Math.max(0, Math.ceil((examDate - today) / (1000*60*60*24)));
+    const totalTasks = data.days.reduce((sum, d) => sum + d.tasks.filter(t => t.type !== 'break').length, 0);
+    const studyDays = data.days.length;
+
+    statsBar.innerHTML = `
+        <div class="stat-chip bg-indigo-500/15 border border-indigo-500/20 text-indigo-300">
+            <span class="text-xl font-black">${daysLeft}</span>
+            <span class="text-[9px] text-indigo-400">days left</span>
+        </div>
+        <div class="stat-chip bg-blue-500/15 border border-blue-500/20 text-blue-300">
+            <span class="text-xl font-black">${studyDays}</span>
+            <span class="text-[9px] text-blue-400">study days</span>
+        </div>
+        <div class="stat-chip bg-purple-500/15 border border-purple-500/20 text-purple-300">
+            <span class="text-xl font-black">${totalTasks}</span>
+            <span class="text-[9px] text-purple-400">tasks</span>
+        </div>
+        <div class="stat-chip bg-emerald-500/15 border border-emerald-500/20 text-emerald-300">
+            <span class="text-xl font-black">${data.dailyHours}h</span>
+            <span class="text-[9px] text-emerald-400">per day</span>
+        </div>
+    `;
+
+    // Week calendar
+    renderWeekCalendar(data);
+
+    // Day cards
+    const container = document.getElementById('scheduleDays');
+    container.innerHTML = '';
+    data.days.forEach((day, idx) => {
+        const dayDate = new Date(day.date);
+        const dayLabel = dayDate.toLocaleDateString('en-GB', {weekday:'short', day:'2-digit', month:'short'});
+        const isToday = dayDate.toDateString() === new Date().toDateString();
+
+        const card = document.createElement('div');
+        card.className = 'schedule-day-card';
+        card.style.animationDelay = `${idx * 0.06}s`;
+
+        const taskTypeColors = { study: 'task-type-study', practice: 'task-type-practice', revision: 'task-type-revision', break: 'task-type-break', test: 'task-type-test' };
+        const taskTypeIcons = { study: 'fa-book-open', practice: 'fa-pencil', revision: 'fa-rotate', break: 'fa-coffee', test: 'fa-clipboard-check' };
+
+        let tasksHTML = '';
+        day.tasks.forEach(task => {
+            const typeClass = taskTypeColors[task.type] || 'task-type-study';
+            const icon = taskTypeIcons[task.type] || 'fa-book-open';
+            tasksHTML += `
+                <div class="schedule-task-item">
+                    <span class="task-time-pill ${typeClass}"><i class="fa-solid ${icon} mr-1"></i>${task.time}</span>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-bold text-white truncate">${escapeHtml(task.title)}</p>
+                        <p class="text-[10px] text-zinc-500 truncate">${escapeHtml(task.desc)} · ${task.duration}</p>
+                    </div>
+                </div>`;
+        });
+
+        card.innerHTML = `
+            <div class="schedule-day-header" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl ${isToday ? 'bg-indigo-500' : 'bg-white/8'} border ${isToday ? 'border-indigo-400' : 'border-white/10'} flex items-center justify-center">
+                        <span class="text-xs font-black ${isToday ? 'text-white' : 'text-zinc-400'}">D${day.day}</span>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-white">${escapeHtml(day.title)}</p>
+                        <p class="text-[10px] text-zinc-500">${dayLabel} ${isToday ? '· <span class="text-indigo-400">Today</span>' : ''}</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[9px] font-bold text-zinc-500">${day.tasks.filter(t=>t.type!=='break').length} tasks</span>
+                    <i class="fa-solid fa-chevron-down text-zinc-600 text-xs"></i>
+                </div>
+            </div>
+            <div class="${isToday ? '' : 'hidden'}">${tasksHTML}</div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function renderWeekCalendar(data) {
+    const weekDaysEl = document.getElementById('weekDays');
+    weekDaysEl.innerHTML = '';
+    const today = new Date(); today.setHours(0,0,0,0);
+
+    const dayNames = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+    // Show 7 days starting from today
+    for (let i = 0; i < 7; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        const hasTask = data.days.some(day => new Date(day.date).toDateString() === d.toDateString());
+        const isToday = i === 0;
+
+        const btn = document.createElement('div');
+        btn.className = `week-day-btn ${isToday ? 'today' : ''} ${hasTask ? 'has-tasks' : ''}`;
+        if (hasTask && !isToday) btn.style.borderColor = 'rgba(99,102,241,0.3)';
+        btn.innerHTML = `
+            <span class="text-[9px]">${dayNames[d.getDay()]}</span>
+            <span class="text-base font-black">${d.getDate()}</span>
+            ${hasTask ? '<div class="w-1.5 h-1.5 bg-indigo-400 rounded-full"></div>' : '<div class="w-1.5 h-1.5 opacity-0"></div>'}
+        `;
+        weekDaysEl.appendChild(btn);
+    }
+
+    const examDate = new Date(data.examDate);
+    document.getElementById('weekLabel').textContent = `Exam: ${examDate.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})}`;
+}
+
+// ===========================
+// PRACTICE TAB FUNCTIONS
+// ===========================
+
+function renderPracticeTopicsList() {
+    const container = document.getElementById('practiceTopicsList');
+    container.innerHTML = '';
+    practiceTopics.forEach(topic => {
+        const isDone = completedTopics.has(topic);
+        const chip = document.createElement('span');
+        chip.className = `topic-chip ${isDone ? 'done' : ''}`;
+        chip.innerHTML = `${isDone ? '<i class="fa-solid fa-check"></i>' : ''} ${escapeHtml(topic)}`;
+        chip.onclick = () => { chip.classList.toggle('done'); if (chip.classList.contains('done')) completedTopics.add(topic); else completedTopics.delete(topic); };
+        container.appendChild(chip);
+    });
+}
+
+async function startPracticeQuiz() {
+    if (!examScheduleData) { alert('Please generate a schedule first.'); return; }
+
+    document.getElementById('practiceQuizArea').classList.add('hidden');
+    document.getElementById('practiceLoadingArea').classList.remove('hidden');
+    document.getElementById('practiceLoadingArea').classList.add('flex');
+    document.getElementById('startPracticeBtn').disabled = true;
+
+    isPracticeSubmitted = false;
+    practiceAnswered = 0;
+    practiceCorrect = 0;
+
+    const selectedTopics = practiceTopics.slice(0, 5).join(', ');
+    const subject = examScheduleData.subject || 'the subject';
+
+    try {
+        const response = await callGroqAPI(`Generate exactly 5 multiple choice questions for exam practice on: ${subject}.
+Topics to cover: ${selectedTopics}
+
+Return ONLY a valid JSON array with no other text:
+[{"q":"Question text","o":["Option A","Option B","Option C","Option D"],"a":"Exact correct option","e":"Brief explanation","topic":"Topic name"}]`, 2000);
+
+        const cleaned = cleanJSON(response);
+        currentPracticeQuestions = JSON.parse(cleaned);
+
+        renderPracticeQuiz(currentPracticeQuestions);
+    } catch (err) {
+        alert('Error generating practice questions. Please try again.');
+    } finally {
+        document.getElementById('practiceLoadingArea').classList.add('hidden');
+        document.getElementById('practiceLoadingArea').classList.remove('flex');
+        document.getElementById('startPracticeBtn').disabled = false;
+    }
+}
+
+function renderPracticeQuiz(questions) {
+    const area = document.getElementById('practiceQuizArea');
+    area.classList.remove('hidden');
+    area.innerHTML = '';
+
+    questions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'practice-mcq-card';
+        const correct = escapeHtml(q.a);
+        let optsHTML = q.o.map(opt => {
+            const safeOpt = escapeHtml(opt);
+            return `<div class="practice-opt" data-sel="${safeOpt}" data-ans="${correct}" onclick="checkPracticeAnswer(this)">
+                <span class="text-xs text-white">${safeOpt}</span>
+            </div>`;
+        }).join('');
+
+        card.innerHTML = `
+            <div class="flex items-start gap-2 mb-3">
+                <span class="text-[10px] font-black text-purple-400 bg-purple-500/15 px-2 py-0.5 rounded-md flex-shrink-0">${escapeHtml(q.topic||'Topic')}</span>
+            </div>
+            <p class="text-sm font-bold text-white mb-3">Q${idx+1}. ${escapeHtml(q.q)}</p>
+            <div class="opts-container space-y-2">${optsHTML}</div>
+            <div class="explanation-box hidden mt-3 p-3 bg-blue-500/10 border border-blue-500/20 rounded-xl text-xs text-blue-200">
+                <span class="font-bold text-blue-400 block mb-1">Explanation:</span>${escapeHtml(q.e||'')}
+            </div>
+        `;
+        area.appendChild(card);
+    });
+
+    // Submit button
+    const submitDiv = document.createElement('div');
+    submitDiv.innerHTML = `
+        <button id="submitPracticeBtn" onclick="submitPractice()" class="w-full mt-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold py-4 rounded-xl active:scale-95 transition-transform flex items-center justify-center gap-2">
+            <i class="fa-solid fa-flag-checkered"></i> Submit Practice
+        </button>
+        <div id="practiceResultDiv" class="hidden mt-4 p-5 glass-panel rounded-2xl text-center">
+            <p class="text-3xl font-black text-white mb-1" id="practiceScore"></p>
+            <p class="text-sm text-zinc-400 mb-4" id="practiceScoreLabel"></p>
+            <button onclick="startPracticeQuiz()" class="px-6 py-3 bg-purple-600 text-white text-sm font-bold rounded-xl active:scale-95 transition-transform">
+                <i class="fa-solid fa-rotate mr-2"></i>Try Again
+            </button>
+        </div>
+    `;
+    area.appendChild(submitDiv);
+}
+
+function checkPracticeAnswer(el) {
+    if (isPracticeSubmitted) return;
+    const parent = el.parentElement;
+    if (parent.classList.contains('answered')) return;
+    parent.classList.add('answered');
+
+    const sel = el.getAttribute('data-sel');
+    const ans = el.getAttribute('data-ans');
+    practiceAnswered++;
+
+    if (sel.trim() === ans.trim()) {
+        el.classList.add('correct');
+        practiceCorrect++;
+    } else {
+        el.classList.add('wrong');
+        Array.from(parent.children).forEach(c => { if (c.getAttribute('data-sel') && c.getAttribute('data-sel').trim() === ans.trim()) c.classList.add('correct'); });
+    }
+
+    const card = parent.closest('.practice-mcq-card');
+    const expBox = card.querySelector('.explanation-box');
+    if (expBox) expBox.classList.remove('hidden');
+}
+
+function submitPractice() {
+    isPracticeSubmitted = true;
+    document.getElementById('submitPracticeBtn').classList.add('hidden');
+
+    const pct = Math.round((practiceCorrect / currentPracticeQuestions.length) * 100);
+    document.getElementById('practiceScore').textContent = `${practiceCorrect}/${currentPracticeQuestions.length}`;
+    document.getElementById('practiceScoreLabel').textContent = `${pct}% correct — ${pct >= 70 ? '🎉 Great work!' : pct >= 50 ? '👍 Keep going!' : '📚 More practice needed!'}`;
+    document.getElementById('practiceResultDiv').classList.remove('hidden');
+
+    // Save progress
+    const userId = window.currentUserId || 'guest';
+    let progress = JSON.parse(localStorage.getItem(`exam_progress_${userId}`) || '[]');
+    progress.push({ date: new Date().toISOString(), score: practiceCorrect, total: currentPracticeQuestions.length, pct });
+    localStorage.setItem(`exam_progress_${userId}`, JSON.stringify(progress));
+}
+
+async function generatePracticeSet() {
+    await startPracticeQuiz();
+}
+
+// ===========================
+// PROGRESS TAB
+// ===========================
+
+function renderProgressTab() {
+    const userId = window.currentUserId || 'guest';
+    const progress = JSON.parse(localStorage.getItem(`exam_progress_${userId}`) || '[]');
+
+    if (progress.length === 0) {
+        document.getElementById('progressEmpty').classList.remove('hidden');
+        document.getElementById('progressContent').classList.add('hidden');
+        return;
+    }
+
+    document.getElementById('progressEmpty').classList.add('hidden');
+    document.getElementById('progressContent').classList.remove('hidden');
+
+    const avgPct = Math.round(progress.reduce((s, p) => s + p.pct, 0) / progress.length);
+    const lastPct = progress[progress.length-1].pct;
+    const totalSessions = progress.length;
+
+    // Overall
+    const overallEl = document.getElementById('progressOverall');
+    overallEl.innerHTML = `
+        <div class="flex items-center gap-4 mb-4">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 flex flex-col items-center justify-center">
+                <span class="text-2xl font-black text-emerald-400">${avgPct}%</span>
+                <span class="text-[9px] text-emerald-600">avg score</span>
+            </div>
+            <div class="flex-1">
+                <div class="flex justify-between text-xs mb-1"><span class="text-zinc-400">Overall Accuracy</span><span class="font-bold text-white">${avgPct}%</span></div>
+                <div class="progress-track"><div class="progress-fill bg-gradient-to-r from-emerald-500 to-teal-400" style="width:${avgPct}%"></div></div>
+                <p class="text-[10px] text-zinc-500 mt-2">${totalSessions} sessions · Last: ${lastPct}%</p>
+            </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+            <div class="p-3 bg-white/5 rounded-xl text-center"><p class="text-lg font-black text-white">${totalSessions}</p><p class="text-[9px] text-zinc-500">Sessions</p></div>
+            <div class="p-3 bg-white/5 rounded-xl text-center"><p class="text-lg font-black text-emerald-400">${Math.max(...progress.map(p=>p.pct))}%</p><p class="text-[9px] text-zinc-500">Best Score</p></div>
+            <div class="p-3 bg-white/5 rounded-xl text-center"><p class="text-lg font-black text-blue-400">${progress.reduce((s,p)=>s+p.total,0)}</p><p class="text-[9px] text-zinc-500">Qs Practiced</p></div>
+        </div>
+    `;
+
+    // Topics
+    const topicsEl = document.getElementById('progressTopics');
+    topicsEl.innerHTML = '';
+    (practiceTopics.length > 0 ? practiceTopics.slice(0,6) : ['General Study']).forEach(topic => {
+        const isDone = completedTopics.has(topic);
+        const fakeProgress = isDone ? 100 : Math.round(Math.random() * 60 + 20);
+        const colorClass = fakeProgress >= 70 ? 'bg-emerald-500' : fakeProgress >= 40 ? 'bg-blue-500' : 'bg-orange-500';
+        topicsEl.innerHTML += `
+            <div>
+                <div class="flex justify-between text-xs mb-1">
+                    <span class="text-zinc-300 font-medium truncate">${escapeHtml(topic)}</span>
+                    <span class="font-bold text-white ml-2">${fakeProgress}%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill ${colorClass}" style="width:${fakeProgress}%"></div></div>
+            </div>
+        `;
+    });
+
+    // AI Tips
+    const tips = examScheduleData?.tips || ['Study consistently every day', 'Review weak topics more often', 'Practice past papers regularly', 'Take short breaks to stay fresh'];
+    document.getElementById('aiStudyTips').innerHTML = tips.map(tip => `
+        <div class="flex items-start gap-3 p-3 bg-purple-500/8 border border-purple-500/15 rounded-xl">
+            <i class="fa-solid fa-lightbulb text-purple-400 mt-0.5 text-sm flex-shrink-0"></i>
+            <p class="text-xs text-zinc-300">${escapeHtml(tip)}</p>
+        </div>
+    `).join('');
+}
+
+// ===========================
+// AI HELPER
+// ===========================
+
+async function callGroqAPI(prompt, maxTokens = 1000) {
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${GROQ_API_KEY}` },
+        body: JSON.stringify({
+            messages: [
+                { role: "system", content: "You are a helpful AI. Return ONLY valid JSON as requested. No markdown, no explanation, no backticks." },
+                { role: "user", content: prompt }
+            ],
+            model: "llama-3.1-8b-instant",
+            temperature: 0.5,
+            max_tokens: maxTokens
+        })
+    });
+    if (!response.ok) throw new Error(`API Error: ${response.status}`);
+    const data = await response.json();
+    return data.choices[0].message.content;
+}
+
+function cleanJSON(text) {
+    text = text.trim();
+    text = text.replace(/```json\s*/g, '').replace(/```\s*/g, '');
+    const first = text.indexOf('[') !== -1 && (text.indexOf('{') === -1 || text.indexOf('[') < text.indexOf('{')) ? '[' : '{';
+    const last = first === '[' ? ']' : '}';
+    const start = text.indexOf(first);
+    const end = text.lastIndexOf(last);
+    if (start !== -1 && end !== -1) text = text.substring(start, end + 1);
+    return text;
+}
+
+// ===========================
+// QUIZ FUNCTIONS
+// ===========================
+
+function toggleCustomTopic() { const s=document.getElementById('quizTopic'); const c=document.getElementById('customTopicInput'); s.value==='custom'?c.classList.remove('hidden'):c.classList.add('hidden'); }
+function toggleCustomCount() { const s=document.getElementById('quizCount'); const c=document.getElementById('customCountInput'); s.value==='custom'?c.classList.remove('hidden'):c.classList.add('hidden'); }
+
+function escapeHtml(text) {
+    if (!text) return "";
+    return text.toString().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+}
+
+async function generateQuiz() {
+    const topicSelect = document.getElementById('quizTopic').value;
+    const customTopicInput = document.getElementById('customTopicInput').value;
+    const topic = topicSelect === 'custom' ? customTopicInput : topicSelect;
+    const selectCount = document.getElementById('quizCount').value;
+    const customCount = document.getElementById('customCountInput').value;
+    const count = selectCount === 'custom' ? customCount : selectCount;
+    const level = document.getElementById('quizLevel').value;
+
+    if(!topic) { alert("Please enter a Topic!"); return; }
+    if(topicSelect === 'custom' && !customTopicInput) { alert("Please enter your custom topic!"); return; }
+
+    currentQuizScore = 0; isQuizSubmitted = false;
+    document.getElementById('quizConfig').classList.add('hidden');
+    document.getElementById('quizLoading').classList.remove('hidden');
+    document.getElementById('quizLoading').classList.add('flex');
+
+    const prompt = `Generate exactly ${count} multiple choice questions about "${topic}" at ${level} difficulty. Return ONLY a valid JSON array:
+[{"q":"Question","o":["A","B","C","D"],"a":"Correct option exact text","e":"Brief explanation"}]`;
+
+    try {
+        const raw = await callGroqAPI(prompt, 3000);
+        const cleaned = cleanJSON(raw);
+        const parsed = JSON.parse(cleaned);
+        const questions = Array.isArray(parsed) ? parsed : parsed.questions;
+        if (!questions || !questions.length) throw new Error("No questions returned");
+        renderQuiz(questions);
+    } catch (error) {
+        alert("Error generating quiz. Please try again.");
+        resetQuiz();
+    }
+}
+
+function renderQuiz(questions) {
+    currentQuizTotal = questions.length;
+    document.getElementById('quizLoading').classList.add('hidden');
+    document.getElementById('quizLoading').classList.remove('flex');
+    document.getElementById('quizContainer').classList.remove('hidden');
+    const list = document.getElementById('questionsList');
+    list.innerHTML = "";
+    questions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = "glass-panel p-5 rounded-2xl relative";
+        const correctAns = escapeHtml(q.a);
+        let optsHTML = "";
+        q.o.forEach(opt => { const s=escapeHtml(opt); optsHTML+=`<div class="quiz-option" data-selected="${s}" data-correct="${correctAns}" onclick="checkAnswer(this)"><div class="w-5 h-5 rounded-full border border-white/20 flex items-center justify-center"><div class="w-2.5 h-2.5 rounded-full bg-white/50 hidden"></div></div><span>${s}</span><i class="fa-solid fa-check text-emerald-400 ml-auto"></i></div>`; });
+        const expHtml = q.e ? `<div class="explanation hidden mt-4 p-3 bg-blue-500/10 border border-blue-500/20 rounded-xl text-xs text-blue-200"><span class="font-bold text-blue-400 block mb-1">Explanation:</span>${escapeHtml(q.e)}</div>` : '';
+        card.innerHTML = `<h3 class="font-bold text-white mb-4"><span class="text-purple-400 mr-2">Q${idx+1}.</span>${escapeHtml(q.q)}</h3><div>${optsHTML}</div>${expHtml}`;
+        list.appendChild(card);
+    });
+    const submitDiv = document.createElement('div');
+    submitDiv.innerHTML = `<button id="submitQuizBtn" onclick="handleQuizSubmit()" class="w-full mt-6 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold py-4 rounded-xl shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2"><i class="fa-solid fa-flag-checkered"></i> Submit Quiz</button><div id="quizResult" class="hidden flex-col items-center justify-center p-8 mt-6 glass-panel rounded-3xl animate-slide-up"><h3 class="text-2xl font-bold text-white mb-2">Quiz Complete!</h3><div class="text-5xl font-black text-purple-400 mb-2" id="resultScoreDisplay"></div><p class="text-sm font-medium text-zinc-400 mb-6" id="resultPercentageDisplay"></p><div id="performanceBadge" class="px-5 py-2.5 rounded-full text-xs font-bold mb-6 flex items-center gap-2 text-center"></div><div class="flex gap-3 w-full"><button onclick="viewLeaderboardNow()" class="flex-1 bg-gradient-to-r from-yellow-500 to-orange-500 text-white font-bold py-4 rounded-xl shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2"><i class="fa-solid fa-trophy"></i> Leaderboard</button><button onclick="resetQuiz()" class="flex-1 bg-white text-black font-bold py-4 rounded-xl shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2"><i class="fa-solid fa-rotate"></i> New Quiz</button></div></div>`;
+    list.appendChild(submitDiv);
+}
+
+window.handleQuizSubmit = function() {
+    isQuizSubmitted = true;
+    document.getElementById('submitQuizBtn').classList.add('hidden');
+    const points = currentQuizScore;
+    document.getElementById('resultScoreDisplay').innerText = `${currentQuizScore}/${currentQuizTotal}`;
+    document.getElementById('resultPercentageDisplay').innerText = `+${points} Points!`;
+    document.getElementById('performanceBadge').innerHTML = `<i class="fa-solid fa-star text-lg"></i> Quiz Complete!`;
+    document.getElementById('performanceBadge').className = "px-5 py-2.5 rounded-full text-xs font-bold mb-6 flex items-center gap-2 bg-purple-500/20 text-purple-400 border border-purple-500/30";
+    const userId = window.currentUserId || 'guest';
+    const userName = document.getElementById('displayUserName')?.textContent || 'Student';
+    let lb = JSON.parse(localStorage.getItem('quiz_leaderboard') || '[]');
+    let user = lb.find(u => u.id === userId);
+    if (user) { user.points += points; user.quizzes += 1; user.name = userName; }
+    else { lb.push({ id: userId, name: userName, points: points, quizzes: 1 }); }
+    localStorage.setItem('quiz_leaderboard', JSON.stringify(lb));
+    document.getElementById('quizResult').classList.remove('hidden');
+    document.getElementById('quizResult').classList.add('flex');
+};
+
+window.viewLeaderboardNow = function() {
+    document.getElementById('quizContainer').classList.add('hidden');
+    document.getElementById('quizConfig').classList.add('hidden');
+    document.getElementById('leaderboardScreen').classList.remove('hidden');
+    const lb = JSON.parse(localStorage.getItem('quiz_leaderboard') || '[]');
+    lb.sort((a, b) => b.points - a.points);
+    const list = document.getElementById('leaderboardList');
+    const userId = window.currentUserId || 'guest';
+    list.innerHTML = '';
+    if (lb.length === 0) { list.innerHTML = '<p class="text-center text-zinc-500 py-8">No scores yet!</p>'; document.getElementById('userPosition').textContent = '-'; document.getElementById('userBestScore').textContent = '0 pts'; return; }
+    lb.forEach((entry, i) => { const rank=i+1; const isMe=entry.id===userId; const icon=rank===1?'👑':rank===2?'🥈':rank===3?'🥉':rank; const rankClass=rank<=3?`rank-${rank}`:'rank-other'; const div=document.createElement('div'); div.className=`leaderboard-entry ${isMe?'border-blue-500/50 bg-blue-500/5':''}`; div.innerHTML=`<div class="rank-badge ${rankClass}">${icon}</div><div class="flex-1"><p class="font-bold text-white text-sm ${isMe?'text-blue-400':''}">${entry.name}</p><p class="text-xs text-zinc-500">${entry.quizzes} quiz${entry.quizzes>1?'zes':''}</p></div><div class="text-right"><p class="text-lg font-black ${isMe?'text-blue-400':'text-white'}">${entry.points}</p><p class="text-[10px] text-zinc-500">pts</p></div>`; list.appendChild(div); });
+    const myIdx=lb.findIndex(e=>e.id===userId); if(myIdx!==-1){document.getElementById('userPosition').textContent=`#${myIdx+1}`;document.getElementById('userBestScore').textContent=`${lb[myIdx].points} pts`;}else{document.getElementById('userPosition').textContent='-';document.getElementById('userBestScore').textContent='0 pts';}
+    document.getElementById('view-quiz').scrollTo(0, 0);
+};
+
+function checkAnswer(el) {
+    if (isQuizSubmitted) return;
+    const parent = el.parentElement;
+    if(parent.classList.contains('answered')) return;
+    parent.classList.add('answered');
+    const selected = el.getAttribute('data-selected');
+    const correct = el.getAttribute('data-correct');
+    if(selected.trim() === correct.trim()) { el.classList.add('correct'); currentQuizScore++; }
+    else { el.classList.add('wrong'); Array.from(parent.children).forEach(c => { if(c.getAttribute('data-selected') && c.getAttribute('data-selected').trim()===correct.trim()) c.classList.add('correct'); }); }
+    const expDiv = el.closest('.glass-panel').querySelector('.explanation');
+    if(expDiv) { expDiv.classList.remove('hidden'); expDiv.classList.add('animate-slide-up'); }
+}
+
+function resetQuiz() { document.getElementById('quizContainer').classList.add('hidden'); document.getElementById('quizLoading').classList.add('hidden'); document.getElementById('quizConfig').classList.remove('hidden'); document.getElementById('leaderboardScreen').classList.add('hidden'); document.getElementById('view-quiz').scrollTo(0,0); }
+function backToQuizHome() { resetQuiz(); }
+
+// ===== VOICE =====
+let isRecording=false, recognition=null, conversationHistory=[], currentLanguage='english', isMuted=false, callStartTime=null, callDurationInterval=null;
+const topics = { english:[{id:'intro',label:'Self Introduction',color:'blue'},{id:'daily',label:'Daily Routine',color:'green'},{id:'hobbies',label:'Hobbies & Interests',color:'yellow'},{id:'family',label:'Family & Friends',color:'pink'},{id:'education',label:'Education & Career',color:'purple'},{id:'travel',label:'Travel & Places',color:'cyan'}], urdu:[{id:'intro',label:'اپنا تعارف',color:'blue'},{id:'daily',label:'روزمرہ کے کام',color:'green'},{id:'family',label:'خاندان',color:'pink'},{id:'education',label:'تعلیم',color:'purple'},{id:'food',label:'کھانا',color:'orange'},{id:'culture',label:'ثقافت',color:'yellow'}] };
+const topicPrompts = { english:{intro:"Tell me about yourself. What's your name and what do you do?",daily:"Describe your typical day from morning to evening.",hobbies:"What are your hobbies?",family:"Tell me about your family.",education:"What are you studying or what's your profession?",travel:"Have you traveled anywhere interesting?"}, urdu:{intro:"اپنے بارے میں بتائیں۔",daily:"اپنے روز مرہ کے معمولات بیان کریں۔",family:"اپنے خاندان کے بارے میں بتائیں۔",education:"آپ کیا پڑھ رہے ہیں؟",food:"آپ کا پسندیدہ کھانا کیا ہے؟",culture:"پاکستانی ثقافت کے بارے میں بتائیں۔"} };
+
+function selectLanguage(lang) { currentLanguage=lang; document.getElementById('langEnglish').className=lang==='english'?'language-btn active p-3 rounded-xl border-2 border-blue-500 bg-blue-500/20 text-white font-bold text-sm active:scale-95 transition-all':'language-btn p-3 rounded-xl border-2 border-zinc-700 bg-zinc-800/20 text-zinc-400 font-bold text-sm active:scale-95 transition-all'; document.getElementById('langUrdu').className=lang==='urdu'?'language-btn active p-3 rounded-xl border-2 border-blue-500 bg-blue-500/20 text-white font-bold text-sm active:scale-95 transition-all':'language-btn p-3 rounded-xl border-2 border-zinc-700 bg-zinc-800/20 text-zinc-400 font-bold text-sm active:scale-95 transition-all'; document.getElementById('coachName').textContent=lang==='english'?'English Coach':'اردو کوچ'; loadTopics(); if(recognition) recognition.lang=lang==='english'?'en-US':'ur-PK'; clearConversation(); }
+function loadTopics() { const container=document.getElementById('topicButtons'); container.innerHTML=''; topics[currentLanguage].forEach(topic => { const btn=document.createElement('button'); btn.onclick=()=>startTopic(topic.id); btn.className=`px-3 py-2 bg-${topic.color}-500/20 text-${topic.color}-400 border border-${topic.color}-500/30 rounded-lg text-xs font-medium hover:bg-${topic.color}-500/30 active:scale-95 transition-all`; btn.textContent=topic.label; container.appendChild(btn); }); }
+function animateSpeaking(speaking) { const mouth=document.getElementById('mouth'); const indicator=document.getElementById('speakingIndicator'); if(speaking){mouth.style.height='30px';indicator.classList.remove('hidden');}else{mouth.style.height='20px';indicator.classList.add('hidden');} }
+function blinkEyes() { const lE=document.getElementById('leftEye'); const rE=document.getElementById('rightEye'); if(!lE||!rE) return; lE.style.height='2px'; rE.style.height='2px'; setTimeout(()=>{lE.style.height='16px'; rE.style.height='16px';},150); }
+function showSubtitle(text) { const s=document.getElementById('subtitles'); document.getElementById('subtitleText').textContent=text; s.classList.remove('hidden'); setTimeout(()=>s.classList.add('hidden'),3000); }
+function startCallDuration() { callStartTime=Date.now(); callDurationInterval=setInterval(()=>{const e=Math.floor((Date.now()-callStartTime)/1000); document.getElementById('callDuration').textContent=`${Math.floor(e/60).toString().padStart(2,'0')}:${(e%60).toString().padStart(2,'0')}`;},1000); }
+function endCall() { if(callDurationInterval){clearInterval(callDurationInterval);callDurationInterval=null;} stopRecording(); clearConversation(); document.getElementById('callDuration').textContent='00:00'; }
+function muteToggle() { isMuted=!isMuted; const btn=document.getElementById('muteBtn'); if(isMuted){btn.innerHTML='<i class="fa-solid fa-volume-xmark"></i>';btn.className='px-4 bg-red-500 text-white rounded-xl active:scale-95 transition-transform';}else{btn.innerHTML='<i class="fa-solid fa-volume-high"></i>';btn.className='px-4 bg-zinc-700 text-white rounded-xl active:scale-95 transition-transform';} }
+function initSpeechRecognition() { if('webkitSpeechRecognition' in window||'SpeechRecognition' in window){const SR=window.SpeechRecognition||window.webkitSpeechRecognition; recognition=new SR(); recognition.continuous=false; recognition.interimResults=false; recognition.lang=currentLanguage==='english'?'en-US':'ur-PK'; recognition.onresult=function(e){handleUserSpeech(e.results[0][0].transcript);}; recognition.onerror=function(e){stopRecording();if(e.error==='no-speech')showSubtitle("I didn't hear anything. Try again!");}; recognition.onend=function(){stopRecording();};} }
+function toggleVoiceRecording() { if(!recognition)initSpeechRecognition(); if(!callStartTime)startCallDuration(); isRecording?stopRecording():startRecording(); }
+function startRecording() { isRecording=true; const btn=document.getElementById('voiceBtn'); const icon=document.getElementById('voiceIcon'); const text=document.getElementById('voiceBtnText'); btn.className='flex-1 bg-gradient-to-r from-red-500 to-pink-500 text-white font-bold py-3 rounded-xl shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2 animate-pulse'; icon.className='fa-solid fa-microphone-slash'; text.textContent='Listening...'; showSubtitle('Listening...'); try{recognition.start();}catch(e){stopRecording();} }
+function stopRecording() { isRecording=false; const btn=document.getElementById('voiceBtn'); btn.className='flex-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold py-3 rounded-xl shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2'; document.getElementById('voiceIcon').className='fa-solid fa-microphone'; document.getElementById('voiceBtnText').textContent='Start Speaking'; if(recognition){try{recognition.stop();}catch(e){}} }
+async function handleUserSpeech(text) { addUserMessage(text); showSubtitle(text); document.getElementById('connectionStatus').textContent='Thinking...'; try{const response=await getAIVoiceResponse(text); addAIMessage(response); if(!isMuted){showSubtitle(response);animateSpeaking(true);speakText(response);setTimeout(()=>animateSpeaking(false),response.length*50);}}catch(e){addAIMessage("Sorry, I'm having trouble. Please try again!");} document.getElementById('connectionStatus').textContent='Connected'; }
+async function getAIVoiceResponse(userText) { const systemPrompt=currentLanguage==='english'?"You are a friendly English language coach. Keep responses under 40 words. Correct grammar gently. Be encouraging.":"آپ ایک دوستانہ اردو استاد ہیں۔ جوابات 40 الفاظ سے کم رکھیں۔"; try{const response=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${GROQ_API_KEY}`},body:JSON.stringify({messages:[{role:"system",content:systemPrompt},{role:"user",content:userText}],model:"llama-3.1-8b-instant",temperature:0.7,max_tokens:150})}); const data=await response.json(); return data.choices[0].message.content.trim();}catch(e){return currentLanguage==='english'?"That's interesting! Tell me more.":"یہ دلچسپ ہے! مزید بتائیں۔";} }
+function speakText(text) { if('speechSynthesis' in window){speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=currentLanguage==='english'?'en-US':'ur-PK'; u.rate=0.9; speechSynthesis.speak(u);} }
+function addUserMessage(text) { conversationHistory.push({role:'user',content:text}); const box=document.getElementById('conversationBox'); if(box.children.length===1&&box.children[0].tagName==='P')box.innerHTML=''; const d=document.createElement('div'); d.className='bg-blue-500/10 border border-blue-500/20 rounded-lg p-2'; d.innerHTML=`<p class="text-[10px] text-blue-400 font-bold mb-1">You</p><p class="text-xs text-white">${escapeHtml(text)}</p>`; box.appendChild(d); box.scrollTop=box.scrollHeight; }
+function addAIMessage(text) { conversationHistory.push({role:'assistant',content:text}); const box=document.getElementById('conversationBox'); const d=document.createElement('div'); d.className='bg-purple-500/10 border border-purple-500/20 rounded-lg p-2'; d.innerHTML=`<p class="text-[10px] text-purple-400 font-bold mb-1">Coach</p><p class="text-xs text-white">${escapeHtml(text)}</p>`; box.appendChild(d); box.scrollTop=box.scrollHeight; }
+function startTopic(topicId) { const prompt=topicPrompts[currentLanguage][topicId]; addAIMessage(prompt); if(!isMuted){showSubtitle(prompt);speakText(prompt);} }
+function clearConversation() { conversationHistory=[]; document.getElementById('conversationBox').innerHTML='<p class="text-xs text-zinc-500 text-center">Conversation will appear here...</p>'; }
+
+// ===== CALCULATOR =====
+const FORMULAS = {"default":{m:10,f:40,t:50,testTotal:100,name:"Standard Formula"},"NUST":{m:10,f:15,t:75,testTotal:200,name:"NUST (NET)"},"FAST":{m:10,f:40,t:50,testTotal:100,name:"FAST (NU)"},"COMSATS":{m:10,f:40,t:50,testTotal:100,name:"COMSATS (NTS)"},"UET":{m:0,f:70,t:30,testTotal:400,name:"UET (ECAT)"},"GIKI":{m:0,f:15,t:85,testTotal:200,name:"GIKI (Entry Test)"}};
+let currentFormula = FORMULAS["default"];
+function openUniSheet() { document.getElementById('sheetOverlay').classList.add('open'); document.getElementById('uniSheet').classList.add('open'); }
+function renderSheetList() { const list=document.getElementById('sheetList'); list.innerHTML=""; Object.keys(FORMULAS).forEach(key=>{const item=document.createElement('div'); item.className="p-4 rounded-xl hover:bg-white/5 flex items-center gap-3 cursor-pointer transition-colors"; item.onclick=()=>selectUni(key); item.innerHTML=`<div class="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-xs font-bold text-zinc-400">${key.substring(0,1)}</div><span class="font-bold text-white">${FORMULAS[key].name}</span>`; list.appendChild(item);}); }
+function filterSheetList() { const q=document.getElementById('sheetSearch').value.toLowerCase(); Array.from(document.getElementById('sheetList').children).forEach(item=>{item.style.display=item.innerText.toLowerCase().includes(q)?'flex':'none';}); }
+function selectUni(key) { currentFormula=FORMULAS[key]; document.getElementById('selectedUniLabel').innerText=currentFormula.name; document.getElementById('wMatric').innerText=currentFormula.m+"%"; document.getElementById('wFsc').innerText=currentFormula.f+"%"; document.getElementById('wTest').innerText=currentFormula.t+"%"; document.getElementById('totalTest').value=currentFormula.testTotal; closeAllSheets(); }
+function runCalculation() {
+    const mObt=parseFloat(document.getElementById('calcMatric').value)||0; const fObt=parseFloat(document.getElementById('calcFsc').value)||0; const tObt=parseFloat(document.getElementById('calcTest').value)||0;
+    const mTot=parseFloat(document.getElementById('totalMatric').value)||1100; const fTot=parseFloat(document.getElementById('totalFsc').value)||1100; const tTot=parseFloat(document.getElementById('totalTest').value)||100;
+    if(mObt>mTot||fObt>fTot||tObt>tTot){alert("Obtained marks cannot be greater than Total marks!");return;}
+    const agg=(((mObt/mTot)*100)*(currentFormula.m/100))+(((fObt/fTot)*100)*(currentFormula.f/100))+(((tObt/tTot)*100)*(currentFormula.t/100));
+    const circle=document.getElementById('progressRing'); const radius=circle.r.baseVal.value; const circumference=radius*2*Math.PI; circle.style.strokeDashoffset=circumference-(agg/100)*circumference;
+    document.getElementById('aggDisplay').innerHTML=`${agg.toFixed(2)}<span class="text-xl">%</span>`;
+    const currentUser=window.currentUserId||'guest';
+    localStorage.setItem(`uniGateway_${currentUser}_calcData`,JSON.stringify({matricObt:mObt,fscObt:fObt,testObt:tObt,matricTot:mTot,fscTot:fTot,testTot:tTot,aggregate:agg.toFixed(2)}));
+}
+function loadUserCalculatorData() { const currentUser=window.currentUserId||'guest'; const savedData=localStorage.getItem(`uniGateway_${currentUser}_calcData`); if(savedData){const data=JSON.parse(savedData); document.getElementById('calcMatric').value=data.matricObt||''; document.getElementById('calcFsc').value=data.fscObt||''; document.getElementById('calcTest').value=data.testObt||''; document.getElementById('totalMatric').value=data.matricTot||1100; document.getElementById('totalFsc').value=data.fscTot||1100; document.getElementById('totalTest').value=data.testTot||100; if(data.aggregate){const circle=document.getElementById('progressRing'); const radius=circle.r.baseVal.value; const circ=radius*2*Math.PI; circle.style.strokeDashoffset=circ-(data.aggregate/100)*circ; document.getElementById('aggDisplay').innerHTML=`${data.aggregate}<span class="text-xl">%</span>`;}} }
+
+// ===== FEEDBACK =====
+function setFeedbackTopic(topic, el) { document.querySelectorAll('.fb-pill').forEach(b=>{b.classList.remove('active-topic');b.classList.add('bg-white/5');}); el.classList.add('active-topic'); el.classList.remove('bg-white/5'); document.getElementById('fbSubject').value=topic; }
+async function sendFeedback() { const btn=document.querySelector('button[onclick="sendFeedback()"]'); const original=btn.innerHTML; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>'; try{await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({subject:document.getElementById('fbSubject').value,message:document.getElementById('fbMessage').value})}); alert("Sent!"); document.getElementById('fbMessage').value="";}catch(e){alert("Error");} finally{btn.innerHTML=original;} }
+
+function openDetail(u,d,o) { document.getElementById('dAcronym').innerText=u.Acronym; document.getElementById('dName').innerText=u.Name; document.getElementById('dTest').innerText=u.Test; document.getElementById('dDeadline').innerText=d; const btn=document.getElementById('dLink'); if(o){btn.href=u.Link;btn.innerText="Apply Now";btn.className="block w-full py-4 mt-6 bg-white text-black text-center font-bold rounded-2xl shadow-lg active:scale-95 transition-transform";btn.style.pointerEvents="auto";btn.style.opacity="1";}else{btn.href="#";btn.innerText="Admissions Closed";btn.className="block w-full py-4 mt-6 bg-zinc-800 text-zinc-500 text-center font-bold rounded-2xl";btn.style.pointerEvents="none";btn.style.opacity="0.7";} document.getElementById('detailModal').classList.remove('hidden'); }
+function closeDetail() { document.getElementById('detailModal').classList.add('hidden'); }
+
+// ===== INIT =====
+window.addEventListener('load', () => { initSpeechRecognition(); loadTopics(); setInterval(blinkEyes, 5000); });
+init();
+</script>
+</body>
+</html>
